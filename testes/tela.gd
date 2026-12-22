@@ -1,0 +1,98 @@
+class_name TesteTela
+extends Teste
+## Base dos testes que abrem o jogo e usam o mouse como uma pessoa usaria.
+
+var jogo: Control
+var quadro: Quadro
+
+
+func preparar() -> void:
+	arvore.root.size = Vector2i(1600, 900)
+	jogo = load("res://cenas/jogo.tscn").instantiate()
+	arvore.root.add_child(jogo)
+	await quadros(5)
+	quadro = jogo._quadro
+
+
+func limpar() -> void:
+	jogo.queue_free()
+	await quadros()
+
+
+func mover(pos: Vector2, apertado := false) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = pos
+	e.global_position = pos
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if apertado else 0
+	arvore.root.push_input(e, true)
+	await quadros(1)
+
+
+func botao(pos: Vector2, apertar: bool, qual := MOUSE_BUTTON_LEFT) -> void:
+	var e := InputEventMouseButton.new()
+	e.position = pos
+	e.global_position = pos
+	e.button_index = qual
+	e.pressed = apertar
+	arvore.root.push_input(e, true)
+	await quadros(1)
+
+
+func clicar(pos: Vector2, qual := MOUSE_BUTTON_LEFT) -> void:
+	await mover(pos)
+	await botao(pos, true, qual)
+	await botao(pos, false, qual)
+
+
+func arrastar(de: Vector2, para: Vector2) -> void:
+	await mover(de)
+	await botao(de, true)
+	await mover((de + para) / 2, true)
+	await mover(para, true)
+	await botao(para, false)
+
+
+func tecla(codigo: Key) -> void:
+	var e := InputEventKey.new()
+	e.keycode = codigo
+	e.pressed = true
+	arvore.root.push_input(e, true)
+	await quadros(1)
+
+
+func na_tela(pos: Vector2) -> Vector2:
+	return quadro.get_global_transform() * pos
+
+
+func meio(c: Control) -> Vector2:
+	return c.get_global_rect().get_center()
+
+
+func puxar_fio(de: int, para: int) -> void:
+	await arrastar(na_tela(quadro.porta_saida(de)), na_tela(quadro.pecas[para].pos))
+
+
+func montar(tipos: Array, fios: Array) -> void:
+	for t: String in tipos:
+		quadro.adicionar(t)
+	for f: Array in fios:
+		quadro.ligar(f[0], f[1])
+
+
+## Usa o botão de rodar e acelera até o fim.
+func simular() -> void:
+	await clicar(meio(jogo._rodar))
+	jogo._velocidade = 200.0
+	for i in 3000:
+		if not jogo._rodando:
+			break
+		await quadros(1)
+	conferir(not jogo._rodando, "a simulação deveria ter terminado")
+	await quadros()
+
+
+func texto_resultado() -> String:
+	var partes: Array[String] = []
+	for l: Label in jogo._resultado.find_children("*", "Label", true, false):
+		partes.append(l.text)
+	return "\n".join(partes)
