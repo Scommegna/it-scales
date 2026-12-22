@@ -1,32 +1,16 @@
 extends Teste
-## Regras da simulação e equilíbrio da fase 1.
+## Regras da simulação e equilíbrio da fase final do capítulo 1.
+## O equilíbrio das outras fases está em teste_fases.gd.
 
-const C := Catalogo.CLIENTES
-const L := Catalogo.BALANCEADOR
-const S := Catalogo.SERVIDOR
-const K := Catalogo.CACHE
-const B := Catalogo.BANCO
+var fase := Capitulos.abrir("res://scripts/fases/fase_1_10.gd")
 
 
 func rodar(tipos: Array, saidas: Array) -> Simulacao:
-	var desenho := {}
-	for i in tipos.size():
-		desenho[i] = {"tipo": tipos[i], "saidas": saidas[i]}
-	var sim := Simulacao.new(desenho)
-	while not sim.terminou and sim.agora < 20000:
-		sim.passo()
-	conferir(sim.terminou, "a simulação deveria terminar")
-	igual(sim.concluidos + sim.erros + sim.pedidos.size(), sim.criados, "nenhum pedido pode sumir")
-	return sim
+	return simular_desenho(fase, tipos, saidas)
 
 
 func passa(tipos: Array, saidas: Array) -> bool:
-	var custo := 0
-	for t: String in tipos:
-		custo += Catalogo.TIPOS[t].custo
-	var sim := rodar(tipos, saidas)
-	return not sim.interrompida and sim.porcento_erros() <= Fase01.MAX_ERROS \
-			and sim.p95() <= Fase01.MAX_P95 and custo <= Fase01.MAX_CUSTO
+	return cumpre_metas(fase, tipos, saidas)
 
 
 func teste_sem_fio_todos_os_pedidos_falham() -> void:
@@ -52,7 +36,7 @@ func teste_sem_cache_o_banco_vira_o_gargalo() -> void:
 func teste_balanceador_reparte_por_igual() -> void:
 	var desenho := {0: {"tipo": C, "saidas": [1]}, 1: {"tipo": L, "saidas": [2, 3]},
 			2: {"tipo": S, "saidas": []}, 3: {"tipo": S, "saidas": []}}
-	var sim := Simulacao.new(desenho)
+	var sim := Simulacao.new(desenho, fase)
 	while sim.erros < 20:
 		sim.passo()
 	conferir(absi(sim.falhas_novas.count(2) - sim.falhas_novas.count(3)) <= 1, "a divisão deveria ser igual")
@@ -90,5 +74,5 @@ func teste_solucoes_que_nao_podem_passar() -> void:
 
 
 func teste_trafego_previsto() -> void:
-	igual(Fase01.taxa(0), 60.0, "começo")
-	igual(Fase01.taxa(1500), 240.0, "pico")
+	igual(fase.taxa(0), 60.0, "começo")
+	igual(fase.taxa(1500), 240.0, "pico")

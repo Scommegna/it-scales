@@ -19,7 +19,7 @@ const TIPOS := {
 		"vagas": 0, "tempo": 0, "fila": 0,
 		"liga_em": [BALANCEADOR, SERVIDOR, CACHE], "muitas_saidas": false,
 		"simples": "As pessoas usando a loja pelo celular ou computador. Cada bolinha que sai daqui é um pedido: abrir a página de um produto ou fechar uma compra.",
-		"tecnico": "Os clientes conhecem um único endereço, por isso só sai um fio daqui. São cerca de 55% leituras e 45% escritas.",
+		"tecnico": "Os clientes conhecem um único endereço, por isso só sai um fio daqui.",
 	},
 	BALANCEADOR: {
 		"nome": "Balanceador", "cor": Color("8a5a9e"), "custo": 20,
@@ -47,14 +47,36 @@ const TIPOS := {
 		"vagas": 6, "tempo": 40, "fila": 18,
 		"liga_em": [], "muitas_saidas": false,
 		"simples": "O banco de dados é o arquivo oficial da loja: produtos, preços e compras. É onde a informação fica guardada de verdade.",
-		"tecnico": "Nesta fase existe só um. Dividir ou copiar um banco traz problemas novos, assunto para outra fase.",
+		"tecnico": "Por enquanto a loja usa um só. Dividir ou copiar um banco traz problemas novos, assunto para outros capítulos.",
 	},
 }
+
+
+## O nome no idioma em uso.
+static func nome(tipo: String) -> String:
+	return Idiomas.traduzir(TIPOS[tipo].nome)
 
 
 static func capacidade(tipo: String) -> int:
 	var d: Dictionary = TIPOS[tipo]
 	return 0 if d.tempo == 0 else int(d.vagas * 1000.0 / d.tempo)
+
+
+static func custo(tipos: Array) -> int:
+	return tipos.reduce(func(total: int, tipo: String) -> int: return total + TIPOS[tipo].custo, 0)
+
+
+## Os componentes lentos, que podem virar gargalo, mostram as vagas e a fila.
+static func mostra_vagas(tipo: String) -> bool:
+	return tipo in [SERVIDOR, BANCO]
+
+
+static func recebe_fio(tipo: String) -> bool:
+	return tipo != CLIENTES
+
+
+static func envia_fio(tipo: String) -> bool:
+	return not TIPOS[tipo].liga_em.is_empty()
 
 
 ## Devolve "" quando o fio é permitido, ou a explicação de por que não é.
@@ -67,4 +89,4 @@ static func motivo_recusa(de: String, para: String) -> String:
 		return "O banco só responde. A resposta volta sozinha pelo mesmo fio."
 	if para == BANCO:
 		return "Sem um servidor no caminho, qualquer pessoa mexeria direto no banco."
-	return "%s não envia pedidos para %s." % [TIPOS[de].nome, TIPOS[para].nome]
+	return Idiomas.traduzir("%s não envia pedidos para %s.") % [nome(de), nome(para)]

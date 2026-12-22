@@ -3,9 +3,9 @@ config_version=5
 
 [application]
 
-config/name="Jogo System Design"
+config/name="It Scales!"
 config/description="Aprenda System Design construindo."
-run/main_scene="res://cenas/jogo.tscn"
+run/main_scene="res://cenas/principal.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icone.svg"
 boot_splash/bg_color=Color(0.953, 0.937, 0.894, 1)
@@ -19,6 +19,11 @@ window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://traducoes/en.po", "res://traducoes/es.po")
+locale/fallback="pt"
 
 [rendering]
 

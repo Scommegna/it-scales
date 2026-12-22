@@ -9,15 +9,10 @@ signal avisou(texto: String)
 
 const TAM := Vector2(120, 104)
 const RAIO_PORTA := 9.0
-const TINTA := Color("1d2b3a")
-const PAPEL := Color("fbf9f3")
-const LINHA := Color("e6dfcd")
-const LEITURA := Color("2f7fb8")
-const ESCRITA := Color("e0662f")
-const ERRO := Color("c62f3b")
-const DESTAQUE := Color("e0662f")
+const TAMANHO_NOME := 16
 
 var pecas := {} ## id -> { tipo, pos (centro), saidas: Array[int], fixa: bool }
+var fase: Fase
 var simulacao: Simulacao
 var travado := false
 var selecionado := -1
@@ -29,8 +24,6 @@ var _arrastando := -1
 var _pegada := Vector2.ZERO
 var _ligando := -1
 var _falhas := {} ## id -> intensidade do alerta, de 1 a 0
-var _negrito: Font = preload("res://fontes/Inter-Bold.otf")
-var _normal: Font = preload("res://fontes/Inter-Regular.otf")
 
 
 func _ready() -> void:
@@ -46,21 +39,27 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## Sair da tela no meio de um arraste cancela o arraste.
+func _notification(aviso: int) -> void:
+	if aviso == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+		_largar()
+		fantasma = ""
+
+
 func recomecar() -> void:
 	pecas.clear()
 	_proximo_id = 0
 	simulacao = null
-	for item: Dictionary in Fase01.INICIO:
-		_criar(item.tipo, item.pos * size, true)
+	for item: Dictionary in fase.inicio:
+		_criar(item.tipo, item.pos * size, not item.get("livre", false))
+	for fio: Array in fase.fios:
+		pecas[fio[0]].saidas.append(fio[1])
 	selecionar(-1)
 	mudou.emit()
 
 
 func custo() -> int:
-	var total := 0
-	for p: Dictionary in pecas.values():
-		total += Catalogo.TIPOS[p.tipo].custo
-	return total
+	return Catalogo.custo(pecas.values().map(func(p: Dictionary) -> String: return p.tipo))
 
 
 func desenho() -> Dictionary:
@@ -68,10 +67,6 @@ func desenho() -> Dictionary:
 	for id: int in pecas:
 		d[id] = {"tipo": pecas[id].tipo, "saidas": pecas[id].saidas.duplicate()}
 	return d
-
-
-func quantos(tipo: String) -> int:
-	return pecas.values().filter(func(p: Dictionary) -> bool: return p.tipo == tipo).size()
 
 
 func alertar(id: int) -> void:
@@ -102,6 +97,7 @@ func remover_selecao() -> void:
 		for p: Dictionary in pecas.values():
 			p.saidas.erase(selecionado)
 		pecas.erase(selecionado)
+		_largar()
 		selecionar(-1)
 		mudou.emit()
 
@@ -137,6 +133,17 @@ func ligar(de: int, para: int) -> void:
 	mudou.emit()
 
 
+## Espaço que uma peça ocupa.
+static func area(centro: Vector2) -> Rect2:
+	return Rect2(centro - TAM / 2, TAM)
+
+
+## Um nome comprido encolhe para não encostar nas portas da peça.
+static func tamanho_nome(nome: String) -> int:
+	var largura := Estilo.NEGRITO.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, TAMANHO_NOME).x
+	return mini(TAMANHO_NOME, int(TAMANHO_NOME * (TAM.x - 2 * RAIO_PORTA) / largura))
+
+
 func porta_entrada(id: int) -> Vector2:
 	return pecas[id].pos - Vector2(TAM.x / 2, 0)
 
@@ -156,14 +163,7 @@ func _gui_input(evento: InputEvent) -> void:
 			else:
 				_soltar(evento.position)
 		elif evento.button_index == MOUSE_BUTTON_RIGHT and evento.pressed and not travado:
-			var id := _peca_em(evento.position)
-			var fio := _fio_em(evento.position)
-			if id != -1:
-				selecionar(id)
-				remover_selecao()
-			elif not fio.is_empty():
-				fio_selecionado = fio
-				remover_selecao()
+			_apagar_em(evento.position)
 	elif evento is InputEventMouseMotion and _arrastando != -1:
 		pecas[_arrastando].pos = _limitar(evento.position + _pegada)
 	elif evento is InputEventKey and evento.pressed and evento.keycode in [KEY_DELETE, KEY_BACKSPACE]:
@@ -174,7 +174,7 @@ func _gui_input(evento: InputEvent) -> void:
 func _apertar(pos: Vector2) -> void:
 	if not travado:
 		for id: int in pecas:
-			if pecas[id].tipo != Catalogo.BANCO and pos.distance_to(porta_saida(id)) < RAIO_PORTA * 2:
+			if _na_saida(id, pos):
 				_ligando = id
 				return
 	var alvo := _peca_em(pos)
@@ -194,15 +194,34 @@ func _soltar(pos: Vector2) -> void:
 		var alvo := _peca_em(pos)
 		if alvo != -1:
 			ligar(_ligando, alvo)
+	_largar()
+
+
+func _largar() -> void:
 	_ligando = -1
 	_arrastando = -1
+
+
+func _apagar_em(pos: Vector2) -> void:
+	var id := _peca_em(pos)
+	var fio := _fio_em(pos)
+	if id != -1:
+		selecionar(id)
+		remover_selecao()
+	elif not fio.is_empty():
+		fio_selecionado = fio
+		remover_selecao()
+
+
+func _na_saida(id: int, pos: Vector2) -> bool:
+	return Catalogo.envia_fio(pecas[id].tipo) and pos.distance_to(porta_saida(id)) < RAIO_PORTA * 2
 
 
 func _peca_em(pos: Vector2) -> int:
 	var ids := pecas.keys()
 	ids.reverse()
 	for id: int in ids:
-		if Rect2(pecas[id].pos - TAM / 2, TAM).grow(RAIO_PORTA).has_point(pos):
+		if area(pecas[id].pos).grow(RAIO_PORTA).has_point(pos):
 			return id
 	return -1
 
@@ -239,8 +258,8 @@ func _lugar_livre() -> Vector2:
 	for y: float in [0.45, 0.2, 0.7, 0.88]:
 		for x: float in [0.48, 0.29, 0.69]:
 			var pos := _limitar(Vector2(x, y) * size)
-			if pecas.values().all(func(p: Dictionary) -> bool:
-					return not Rect2(p.pos - TAM / 2, TAM).grow(24).intersects(Rect2(pos - TAM / 2, TAM))):
+			var livre := func(p: Dictionary) -> bool: return not area(p.pos).grow(24).intersects(area(pos))
+			if pecas.values().all(livre):
 				return pos
 	return size * Vector2(0.5, 0.5) + Vector2(randf_range(-80, 80), randf_range(-80, 80))
 
@@ -248,35 +267,37 @@ func _lugar_livre() -> Vector2:
 # --- desenho -----------------------------------------------------------------
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), PAPEL)
-	for x in range(0, int(size.x), 32):
-		draw_line(Vector2(x, 0), Vector2(x, size.y), LINHA, 1)
-	for y in range(0, int(size.y), 32):
-		draw_line(Vector2(0, y), Vector2(size.x, y), LINHA, 1)
+	Figuras.quadriculado(self)
 	for de: int in pecas:
 		for para: int in pecas[de].saidas:
 			var marcado := fio_selecionado == [de, para]
 			draw_polyline(_curva(porta_saida(de), porta_entrada(para)),
-					DESTAQUE if marcado else TINTA.lightened(0.45), 5.0 if marcado else 3.0, true)
+					Estilo.DESTAQUE if marcado else Estilo.fio, 5.0 if marcado else 3.0, true)
 	if simulacao:
 		_desenhar_pedidos()
 	for id: int in pecas:
 		_desenhar_peca(id)
 	var mouse := get_local_mouse_position()
 	if _ligando != -1:
-		draw_polyline(_curva(porta_saida(_ligando), mouse), DESTAQUE, 4.0, true)
+		draw_polyline(_curva(porta_saida(_ligando), mouse), Estilo.DESTAQUE, 4.0, true)
 	if fantasma != "" and Rect2(Vector2.ZERO, size).has_point(mouse):
 		var cor: Color = Catalogo.TIPOS[fantasma].cor
-		draw_rect(Rect2(_limitar(mouse) - TAM / 2, TAM), Color(cor, 0.35))
-		draw_rect(Rect2(_limitar(mouse) - TAM / 2, TAM), cor, false, 3)
+		var lugar := area(_limitar(mouse))
+		draw_rect(lugar, Color(cor, 0.35))
+		draw_rect(lugar, cor, false, 3)
 
 
 func _curva(a: Vector2, b: Vector2) -> PackedVector2Array:
-	var puxao := maxf(40.0, absf(b.x - a.x) * 0.45)
 	var pontos := PackedVector2Array()
 	for i in 25:
-		pontos.append(a.bezier_interpolate(a + Vector2(puxao, 0), b - Vector2(puxao, 0), b, i / 24.0))
+		pontos.append(_ponto_da_curva(a, b, i / 24.0))
 	return pontos
+
+
+## k vai de 0, na saída, a 1, na entrada.
+func _ponto_da_curva(a: Vector2, b: Vector2, k: float) -> Vector2:
+	var puxao := Vector2(maxf(40.0, absf(b.x - a.x) * 0.45), 0)
+	return a.bezier_interpolate(a + puxao, b - puxao, b, k)
 
 
 func _desenhar_pedidos() -> void:
@@ -289,47 +310,57 @@ func _desenhar_pedidos() -> void:
 		var k := float(p.t) / Simulacao.FIO
 		if not indo:
 			k = 1.0 - k
-		var puxao := maxf(40.0, absf(b.x - a.x) * 0.45)
-		var pos := a.bezier_interpolate(a + Vector2(puxao, 0), b - Vector2(puxao, 0), b, k)
-		pos.y += -7.0 if indo else 7.0
-		var cor := ESCRITA if p.escrita else LEITURA
-		if p.escrita: # escritas são quadradas, para não depender só da cor
-			draw_rect(Rect2(pos - Vector2(6, 6), Vector2(12, 12)), cor if indo else PAPEL)
-			draw_rect(Rect2(pos - Vector2(6, 6), Vector2(12, 12)), cor, false, 2.5)
-		else:
-			draw_circle(pos, 6.5, cor if indo else PAPEL)
-			draw_arc(pos, 6.5, 0, TAU, 20, cor, 2.5, true)
+		var pos := _ponto_da_curva(a, b, k) + Vector2(0, -7 if indo else 7)
+		_desenhar_pedido(pos, p.escrita, indo)
+
+
+## Escritas são quadradas, para não depender só da cor.
+func _desenhar_pedido(pos: Vector2, escrita: bool, indo: bool) -> void:
+	var cor := Estilo.ESCRITA if escrita else Estilo.LEITURA
+	var miolo := cor if indo else Estilo.PAPEL
+	if escrita:
+		var quadrado := Rect2(pos - Vector2(6, 6), Vector2(12, 12))
+		draw_rect(quadrado, miolo)
+		draw_rect(quadrado, cor, false, 2.5)
+	else:
+		draw_circle(pos, 6.5, miolo)
+		draw_arc(pos, 6.5, 0, TAU, 20, cor, 2.5, true)
 
 
 func _desenhar_peca(id: int) -> void:
 	var peca: Dictionary = pecas[id]
 	var dados: Dictionary = Catalogo.TIPOS[peca.tipo]
-	var r := Rect2(peca.pos - TAM / 2, TAM)
+	var r := area(peca.pos)
 	var caixa := StyleBoxFlat.new()
 	caixa.bg_color = dados.cor
 	caixa.set_corner_radius_all(10)
 	caixa.set_border_width_all(4 if id == selecionado else 0)
-	caixa.border_color = TINTA
+	caixa.border_color = Estilo.TINTA
 	if _falhas.has(id):
-		draw_rect(r.grow(5 + 5 * _falhas[id]), Color(ERRO, 0.75 * _falhas[id]))
+		draw_rect(r.grow(5 + 5 * _falhas[id]), Color(Estilo.ERRO, 0.75 * _falhas[id]))
 	draw_style_box(caixa, r)
-	_icone(peca.tipo, r.position + Vector2(TAM.x / 2, 30))
-	draw_string(_negrito, Vector2(r.position.x, r.position.y + 70), dados.nome,
-			HORIZONTAL_ALIGNMENT_CENTER, TAM.x, 16, Color.WHITE)
-	if peca.tipo in [Catalogo.SERVIDOR, Catalogo.BANCO]:
+	Icones.desenhar(self, peca.tipo, Vector2(peca.pos.x, r.position.y + 30))
+	var nome := Catalogo.nome(peca.tipo)
+	_escrever(Estilo.NEGRITO, nome, Vector2(peca.pos.x, r.position.y + 70), tamanho_nome(nome), Color.WHITE)
+	if Catalogo.mostra_vagas(peca.tipo):
 		_desenhar_vagas(id, dados, r)
 	elif peca.tipo == Catalogo.CACHE and simulacao:
 		var no: Simulacao.No = simulacao.nos[id]
-		var texto := "vazio" if no.consultas == 0 else "%d%% já anotado" % (100 * no.acertos / no.consultas)
-		draw_string(_normal, Vector2(r.position.x, r.end.y - 14), texto,
-				HORIZONTAL_ALIGNMENT_CENTER, TAM.x, 14, Color.WHITE)
-	if peca.tipo != Catalogo.CLIENTES:
-		draw_circle(porta_entrada(id), RAIO_PORTA, PAPEL)
-		draw_arc(porta_entrada(id), RAIO_PORTA, 0, TAU, 24, TINTA, 3, true)
-	if peca.tipo != Catalogo.BANCO:
-		var solto: bool = peca.saidas.is_empty() and peca.tipo != Catalogo.CACHE
-		var perto := get_local_mouse_position().distance_to(porta_saida(id)) < RAIO_PORTA * 2
-		draw_circle(porta_saida(id), RAIO_PORTA + (3 if perto and not travado else 0), DESTAQUE if solto else TINTA)
+		var texto := tr("vazio") if no.consultas == 0 else tr("%d%% já anotado") % (100 * no.acertos / no.consultas)
+		_escrever(Estilo.NORMAL, texto, Vector2(peca.pos.x, r.end.y - 14), 14, Color.WHITE)
+	_desenhar_portas(id)
+
+
+func _desenhar_portas(id: int) -> void:
+	var tipo: String = pecas[id].tipo
+	if Catalogo.recebe_fio(tipo):
+		draw_circle(porta_entrada(id), RAIO_PORTA, Estilo.PAPEL)
+		draw_arc(porta_entrada(id), RAIO_PORTA, 0, TAU, 24, Estilo.TINTA, 3, true)
+	if Catalogo.envia_fio(tipo):
+		var pode_sobrar := tipo == Catalogo.CACHE or (tipo == Catalogo.SERVIDOR and not fase.usa_banco)
+		var solto: bool = pecas[id].saidas.is_empty() and not pode_sobrar
+		var crescer := not travado and _na_saida(id, get_local_mouse_position())
+		draw_circle(porta_saida(id), RAIO_PORTA + (3 if crescer else 0), Estilo.DESTAQUE if solto else Estilo.TINTA)
 
 
 ## Quadradinhos cheios são pedidos em atendimento. Embaixo, a fila de espera.
@@ -340,38 +371,14 @@ func _desenhar_vagas(id: int, dados: Dictionary, r: Rect2) -> void:
 		var v := Rect2(r.position.x + (TAM.x - largura) / 2 + i * 15, r.end.y - 24, 11, 11)
 		draw_rect(v, Color.WHITE if no and i < no.atendendo else Color(0, 0, 0, 0.28))
 	if no and not no.fila.is_empty():
-		var cheia: bool = no.fila.size() >= dados.fila * 0.8
+		var cor := Estilo.ERRO if no.fila.size() >= dados.fila * 0.8 else Estilo.TINTA
 		var medida := Rect2(r.position.x, r.end.y + 6, TAM.x, 9)
-		draw_rect(medida, LINHA.darkened(0.12))
+		draw_rect(medida, Estilo.LINHA.darkened(0.12))
 		medida.size.x *= float(no.fila.size()) / dados.fila
-		draw_rect(medida, ERRO if cheia else TINTA)
-		draw_string(_normal, Vector2(r.position.x, r.end.y + 32), "fila: %d de %d" % [no.fila.size(), dados.fila],
-				HORIZONTAL_ALIGNMENT_CENTER, TAM.x, 14, ERRO if cheia else TINTA)
+		draw_rect(medida, cor)
+		_escrever(Estilo.NORMAL, tr("fila: %d de %d") % [no.fila.size(), dados.fila], Vector2(r.get_center().x, r.end.y + 32), 14, cor)
 
 
-func _icone(tipo: String, c: Vector2) -> void:
-	var b := Color.WHITE
-	match tipo:
-		Catalogo.CLIENTES:
-			for dx: float in [-18, 18, 0]:
-				var grande := dx == 0
-				draw_circle(c + Vector2(dx, -8 if grande else -4), 7 if grande else 5, b)
-				draw_arc(c + Vector2(dx, 14), 10 if grande else 7, PI, TAU, 16, b, 5, true)
-		Catalogo.BALANCEADOR:
-			for dy: float in [-14, 0, 14]:
-				draw_line(c + Vector2(-12, 0), c + Vector2(16, dy), b, 3, true)
-				draw_circle(c + Vector2(18, dy), 4.5, b)
-			draw_circle(c + Vector2(-16, 0), 7, b)
-		Catalogo.SERVIDOR:
-			for dy: float in [-16, -4, 8]:
-				draw_rect(Rect2(c + Vector2(-20, dy), Vector2(40, 9)), b)
-				draw_circle(c + Vector2(13, dy + 4.5), 2.2, Catalogo.TIPOS[tipo].cor)
-		Catalogo.CACHE:
-			draw_colored_polygon(PackedVector2Array([c + Vector2(5, -18), c + Vector2(-13, 4), c + Vector2(-1, 4),
-					c + Vector2(-5, 18), c + Vector2(13, -5), c + Vector2(1, -5)]), b)
-		Catalogo.BANCO:
-			for dy: float in [10, 0, -10]:
-				draw_set_transform(c + Vector2(0, dy), 0, Vector2(1, 0.38))
-				draw_circle(Vector2.ZERO, 20, b)
-				draw_arc(Vector2.ZERO, 20, 0, PI, 24, Catalogo.TIPOS[tipo].cor, 4, true)
-				draw_set_transform(Vector2.ZERO)
+## Texto centralizado na largura de uma peça.
+func _escrever(fonte: Font, texto: String, base: Vector2, tamanho: int, cor: Color) -> void:
+	Figuras.escrever(self, fonte, texto, base, TAM.x, tamanho, cor)

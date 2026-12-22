@@ -50,6 +50,7 @@ var falhas_novas: Array[int] = [] ## ids de componentes, para a tela animar
 var terminou := false
 var interrompida := false
 
+var _fase: Fase
 var _origem := -1
 var _acumulado := 0.0
 var _sorteio := RandomNumberGenerator.new()
@@ -57,9 +58,10 @@ var _pesos := PackedFloat32Array()
 
 
 ## desenho: { id: { "tipo": String, "saidas": Array[int] } }
-func _init(desenho: Dictionary) -> void:
-	_sorteio.seed = Fase01.SEMENTE
-	for i in Fase01.PRODUTOS:
+func _init(desenho: Dictionary, fase: Fase) -> void:
+	_fase = fase
+	_sorteio.seed = _fase.semente
+	for i in _fase.produtos:
 		_pesos.append(1.0 / (i + 1)) # poucos produtos concentram as visitas
 	for id: int in desenho:
 		var no := No.new()
@@ -79,30 +81,13 @@ func passo() -> void:
 	if terminou:
 		return
 	agora += 1
-	if agora <= Fase01.DURACAO:
-		_acumulado += Fase01.taxa(agora) / 1000.0
-		while _acumulado >= 1.0:
-			_acumulado -= 1.0
-			_criar_pedido()
+	if agora <= _fase.duracao:
+		_receber_visitas()
 	for p: Pedido in pedidos.duplicate():
-		match p.estado:
-			Estado.INDO, Estado.VOLTANDO:
-				p.t += 1
-				if p.t >= FIO:
-					if p.estado == Estado.INDO:
-						_chegar(p)
-					else:
-						_receber_resposta(p)
-			Estado.ATENDENDO:
-				p.t += 1
-				if p.t >= nos[p.para].tempo:
-					_terminar_atendimento(p)
-	pedidos = pedidos.filter(func(x: Pedido) -> bool: return x.estado != Estado.FIM)
-	if erros >= LIMITE_FALHAS:
-		interrompida = true
-		terminou = true
-	elif agora >= Fase01.DURACAO and pedidos.is_empty():
-		terminou = true
+		_avancar(p)
+	pedidos = pedidos.filter(func(p: Pedido) -> bool: return p.estado != Estado.FIM)
+	interrompida = erros >= LIMITE_FALHAS
+	terminou = interrompida or (agora >= _fase.duracao and pedidos.is_empty())
 
 
 func porcento_erros() -> float:
@@ -127,9 +112,17 @@ func gargalo() -> No:
 	return pior
 
 
+## Cria os pedidos deste milissegundo. A fração que sobra fica para o próximo.
+func _receber_visitas() -> void:
+	_acumulado += _fase.taxa(agora) / 1000.0
+	while _acumulado >= 1.0:
+		_acumulado -= 1.0
+		_criar_pedido()
+
+
 func _criar_pedido() -> void:
 	var p := Pedido.new()
-	p.escrita = _sorteio.randi_range(1, 100) <= Fase01.PORCENTO_ESCRITAS
+	p.escrita = _sorteio.randi_range(1, 100) <= _fase.porcento_escritas
 	p.produto = _sorteio.rand_weighted(_pesos)
 	p.nasceu = agora
 	criados += 1
@@ -141,19 +134,36 @@ func _criar_pedido() -> void:
 		_enviar(p, _origem, origem.saidas[0])
 
 
+func _avancar(p: Pedido) -> void:
+	if p.estado == Estado.FILA:
+		return
+	p.t += 1
+	match p.estado:
+		Estado.INDO:
+			if p.t >= FIO:
+				_chegar(p)
+		Estado.VOLTANDO:
+			if p.t >= FIO:
+				_receber_resposta(p)
+		Estado.ATENDENDO:
+			if p.t >= nos[p.para].tempo:
+				_terminar_atendimento(p)
+
+
 func _enviar(p: Pedido, de: int, para: int) -> void:
 	p.caminho.append(de)
-	p.de = de
-	p.para = para
-	p.t = 0
-	p.estado = Estado.INDO
+	_entrar_no_fio(p, Estado.INDO, de, para)
 
 
 func _responder(p: Pedido, de: int) -> void:
+	_entrar_no_fio(p, Estado.VOLTANDO, de, p.caminho.pop_back())
+
+
+func _entrar_no_fio(p: Pedido, estado: Estado, de: int, para: int) -> void:
+	p.estado = estado
 	p.de = de
-	p.para = p.caminho.pop_back()
+	p.para = para
 	p.t = 0
-	p.estado = Estado.VOLTANDO
 
 
 func _chegar(p: Pedido) -> void:
@@ -181,36 +191,52 @@ func _terminar_atendimento(p: Pedido) -> void:
 		_atender(no.fila.pop_front(), no)
 	match no.tipo:
 		Catalogo.BALANCEADOR:
-			if no.saidas.is_empty():
-				_perder_caminho(p, no)
-			else:
-				_enviar(p, no.id, no.saidas[no.proximo % no.saidas.size()])
-				no.proximo += 1
+			_sair_do_balanceador(p, no)
 		Catalogo.SERVIDOR:
-			var cache := _saida_do_tipo(no, Catalogo.CACHE)
-			var banco := _saida_do_tipo(no, Catalogo.BANCO)
-			var destino := cache if cache != -1 and (not p.escrita or banco == -1) else banco
-			if destino == -1:
-				_perder_caminho(p, no)
-			else:
-				_enviar(p, no.id, destino)
+			_sair_do_servidor(p, no)
 		Catalogo.CACHE:
-			if not p.escrita:
-				no.consultas += 1
-				if no.guardado.has(p.produto):
-					no.acertos += 1
-					_responder(p, no.id)
-					return
-			if not no.saidas.is_empty():
-				_enviar(p, no.id, no.saidas[0])
-			elif nos[p.caminho.back()].tipo == Catalogo.SERVIDOR and not p.escrita:
-				p.sem_resposta = true
-				p.encher = no.id
-				_responder(p, no.id)
-			else:
-				_perder_caminho(p, no)
+			_sair_do_cache(p, no)
 		Catalogo.BANCO:
 			_responder(p, no.id)
+
+
+func _sair_do_balanceador(p: Pedido, no: No) -> void:
+	if no.saidas.is_empty():
+		_perder_caminho(p, no)
+		return
+	_enviar(p, no.id, no.saidas[no.proximo % no.saidas.size()])
+	no.proximo += 1
+
+
+## Leituras passam primeiro pelo cache, quando há um. Escritas só passam se não houver banco.
+func _sair_do_servidor(p: Pedido, no: No) -> void:
+	var cache := _saida_do_tipo(no, Catalogo.CACHE)
+	var banco := _saida_do_tipo(no, Catalogo.BANCO)
+	var destino := cache if cache != -1 and (not p.escrita or banco == -1) else banco
+	if destino != -1:
+		_enviar(p, no.id, destino)
+	elif _fase.usa_banco:
+		_perder_caminho(p, no)
+	else:
+		_responder(p, no.id)
+
+
+func _sair_do_cache(p: Pedido, no: No) -> void:
+	if not p.escrita:
+		no.consultas += 1
+		if no.guardado.has(p.produto):
+			no.acertos += 1
+			_responder(p, no.id)
+			return
+	if not no.saidas.is_empty():
+		_enviar(p, no.id, no.saidas[0])
+	elif nos[p.caminho.back()].tipo == Catalogo.SERVIDOR and not p.escrita:
+		# Cache ao lado: o servidor busca no banco e depois anota aqui.
+		p.sem_resposta = true
+		p.encher = no.id
+		_responder(p, no.id)
+	else:
+		_perder_caminho(p, no)
 
 
 func _receber_resposta(p: Pedido) -> void:

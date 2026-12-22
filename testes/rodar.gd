@@ -15,6 +15,7 @@ class Vigia extends Logger:
 func _initialize() -> void:
 	var vigia := Vigia.new()
 	OS.add_logger(vigia)
+	Idiomas.preferencias = "user://preferencias_teste_%d.cfg" % OS.get_process_id() # não mexe na escolha de quem joga
 	var filtro := OS.get_cmdline_user_args()
 	var total := 0
 	var ruins := 0
@@ -35,6 +36,7 @@ func _initialize() -> void:
 			var t: Teste = roteiro.new()
 			t.arvore = self
 			vigia.erros.clear()
+			Idiomas.escolher("pt")
 			await t.preparar()
 			await t.call(metodo.name)
 			await t.limpar()
@@ -46,5 +48,6 @@ func _initialize() -> void:
 				print("        ", f)
 			if not t.falhas.is_empty():
 				ruins += 1
+	DirAccess.remove_absolute(Idiomas.preferencias)
 	print("%d testes, %d com falha." % [total, ruins])
 	quit(1 if ruins > 0 or total == 0 else 0)

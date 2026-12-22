@@ -48,9 +48,9 @@ func teste_clicar_na_paleta_adiciona_sem_sobrepor() -> void:
 	await clicar(meio(jogo._paleta[0]))
 	igual(quadro.pecas.size(), 4, "peças")
 	if quadro.pecas.has(3):
-		var nova := Rect2(quadro.pecas[3].pos, Quadro.TAM)
+		var nova := Quadro.area(quadro.pecas[3].pos)
 		for id in 3:
-			conferir(not nova.intersects(Rect2(quadro.pecas[id].pos, Quadro.TAM)), "não deveria cobrir a peça %d" % id)
+			conferir(not nova.intersects(Quadro.area(quadro.pecas[id].pos)), "não deveria cobrir a peça %d" % id)
 
 
 func teste_arrastar_da_paleta_escolhe_o_lugar() -> void:
@@ -70,7 +70,7 @@ func teste_mover_peca_e_ficar_dentro_do_quadro() -> void:
 	await arrastar(na_tela(quadro.pecas[1].pos), na_tela(Vector2(500, 200)))
 	conferir(quadro.pecas[1].pos.distance_to(Vector2(500, 200)) < 2, "deveria acompanhar o mouse")
 	await arrastar(na_tela(quadro.pecas[1].pos), Vector2(5, 5))
-	conferir(Rect2(Vector2.ZERO, quadro.size).encloses(Rect2(quadro.pecas[1].pos - Quadro.TAM / 2, Quadro.TAM)), "não pode sair do quadro")
+	conferir(Rect2(Vector2.ZERO, quadro.size).encloses(Quadro.area(quadro.pecas[1].pos)), "não pode sair do quadro")
 
 
 func teste_botao_direito_apaga_peca_e_seus_fios() -> void:
@@ -100,3 +100,47 @@ func teste_custo_soma_as_pecas() -> void:
 	igual(quadro.custo(), 100, "custo inicial")
 	montar([Catalogo.CACHE], [])
 	igual(quadro.custo(), 130, "custo com cache")
+
+
+func teste_apagar_a_peca_que_esta_sendo_arrastada() -> void:
+	montar([Catalogo.BALANCEADOR], [])
+	var pos := na_tela(quadro.pecas[3].pos)
+	await mover(pos)
+	await botao(pos, true)
+	await tecla(KEY_DELETE)
+	await mover(pos + Vector2(40, 0), true)
+	await botao(pos + Vector2(40, 0), false)
+	igual(quadro.pecas.size(), 3, "peças")
+
+
+func teste_apagar_a_peca_de_onde_sai_o_fio() -> void:
+	montar([Catalogo.BALANCEADOR], [])
+	var porta := na_tela(quadro.porta_saida(3))
+	await mover(porta)
+	await botao(porta, true)
+	await botao(na_tela(quadro.pecas[3].pos), true, MOUSE_BUTTON_RIGHT)
+	await mover(porta + Vector2(60, 0), true)
+	await botao(porta + Vector2(60, 0), false)
+	igual(quadro.pecas.size(), 3, "peças")
+
+
+func teste_sair_da_tela_cancela_o_arraste() -> void:
+	var antes: Vector2 = quadro.pecas[1].pos
+	await mover(na_tela(antes))
+	await botao(na_tela(antes), true)
+	jogo.hide()
+	await botao(na_tela(antes), false)
+	jogo.show()
+	await quadros()
+	await mover(na_tela(antes + Vector2(80, 80)))
+	igual(quadro.pecas[1].pos, antes, "lugar da peça depois de voltar")
+
+
+func teste_sair_da_tela_cancela_a_peca_da_paleta() -> void:
+	await mover(meio(jogo._paleta[0]))
+	await botao(meio(jogo._paleta[0]), true)
+	jogo.hide()
+	await botao(meio(jogo._paleta[0]), false)
+	jogo.show()
+	await quadros()
+	igual(quadro.fantasma, "", "peça presa ao mouse")

@@ -1,29 +1,93 @@
-# Jogo System Design
+# It Scales!
 
-Primeira fase jogável. Feito em Godot 4.8 (versão padrão, sem .NET).
+[English](README.md) · **Português**
 
-## Abrir no Ubuntu
+Um jogo gratuito e de código aberto que ensina System Design por construção. Coloque as peças, ligue uma à outra, solte o tráfego e descubra se o seu sistema aguenta.
 
-1. Baixe o Godot 4.8 em https://godotengine.org/download/linux e extraia o zip.
-2. Abra o Godot, clique em **Importar** e escolha o arquivo `project.godot` desta pasta.
+![Menu inicial, com o nome do jogo ao lado de um pequeno sistema animado](imagens/menu_pt.png)
+
+It Scales! é inspirado em *Turing Complete*, que ensina como um computador funciona fazendo você montar um. Aqui, você ajuda Dona Lúcia a manter a loja on-line no ar enquanto ela fica cada vez mais conhecida.
+
+Não é preciso saber programar. Cada componente é explicado primeiro em linguagem simples, com uma comparação do dia a dia. Para quem já entende do assunto, os detalhes técnicos vêm logo abaixo, e as fases mais avançadas pedem mais do que ligar tudo.
+
+## Como se joga
+
+1. **Entenda a situação.** Cada fase tem uma história, o movimento previsto e três metas: erros, tempo de resposta e custo por mês.
+2. **Monte o sistema.** Coloque componentes no quadro e ligue um ao outro com fios.
+3. **Rode a simulação.** Acompanhe cada pedido pelos fios e veja onde eles se acumulam.
+4. **Ajuste e tente de novo.** Quando algo falha, o jogo explica o que aconteceu e deixa a solução com você.
+
+![Simulação da fase Dia de promoção: o movimento sobe, a fila do servidor enche e os pedidos começam a falhar](imagens/simulacao_pt.gif)
+
+*Dia de promoção, com um servidor só. Bolinhas azuis são leituras e quadrados laranja são escritas. Os cheios estão indo e os vazados estão voltando.*
+
+![Tela de resultado explicando que a fila do servidor encheu e perguntando quantos pedidos chegavam nele](imagens/derrota_pt.png)
+
+### Controles
+
+| Ação | Como fazer |
+| --- | --- |
+| Adicionar um componente | Clique nele embaixo do quadro ou arraste até o lugar |
+| Ligar | Arraste da bolinha à direita de um componente até outro componente |
+| Mover | Arraste o componente |
+| Apagar um componente ou fio | Clique com o botão direito, ou selecione e aperte Delete |
+| Saber o que um componente faz | Clique nele |
+| Voltar | Esc |
+
+![Primeira fase, com a história e as metas à esquerda, o quadro no centro e a explicação do servidor à direita](imagens/fase1_pt.png)
+
+## O que já tem no jogo
+
+O jogo está em desenvolvimento. **O capítulo 1, sobre escalabilidade, está completo, com dez fases.** Ele apresenta o servidor, o banco de dados, o balanceador e o cache, um de cada vez, e termina com uma fase que pede tudo o que você aprendeu.
+
+O mapa também mostra oito capítulos marcados como "Em construção". Eles são o plano atual e ainda podem mudar: tolerância a falhas, processamento assíncrono, latência, replicação, particionamento, consistência, eventos e trade-offs.
+
+![Mapa de capítulos, com o capítulo 1 disponível e os outros oito em construção](imagens/capitulos_pt.png)
+
+O jogo está em português do Brasil, inglês e espanhol. O idioma é escolhido no menu inicial.
+
+## Como abrir
+
+Ainda não há uma versão pronta para baixar. Por enquanto, o jogo abre a partir do código, com o [Godot 4.8](https://godotengine.org/download) (versão padrão, sem .NET).
+
+1. Copie este repositório para o seu computador.
+2. Abra o Godot, clique em **Importar** e escolha o arquivo `project.godot`.
 3. Aperte **F5** para jogar.
 
-## Onde mexer
+Se preferir o terminal, rode na pasta do projeto. O primeiro comando só é necessário na primeira vez:
 
-- `scripts/fase_01.gd`: história, tráfego, metas e dicas da fase.
-- `scripts/catalogo.gd`: custo, capacidade e textos de cada componente.
-- `scripts/simulacao.gd`: regras da simulação, sem nada de tela.
-- `scripts/quadro.gd`: o quadro de montar e ligar.
-- `scripts/jogo.gd`: painéis, botões e resultado.
+```bash
+godot --headless --path . --import
+godot --path .
+```
 
-Para rodar os testes automatizados, depois de abrir o projeto no Godot ao menos uma vez:
+## Para quem programa
 
-    godot --headless --path . --script res://testes/rodar.gd
+O jogo é escrito em GDScript. O código, os comentários e os testes estão em português.
 
-## Simplificações da simulação
+| Onde | O quê |
+| --- | --- |
+| `scripts/simulacao.gd` | Regras da simulação, sem nada de tela |
+| `scripts/catalogo.gd` | Custo, capacidade e textos de cada componente |
+| `scripts/fases/` | História, tráfego, metas e dicas de cada fase |
+| `scripts/capitulos.gd` | Os capítulos e as fases de cada um |
+| `traducoes/` | Textos em inglês e espanhol |
+| `testes/` | Testes automatizados, com partidas inteiras de mouse e teclado simulados |
+
+Para rodar todos os testes:
+
+```bash
+godot --headless --path . --script res://testes/rodar.gd
+```
+
+O [AGENTS.md](AGENTS.md) tem o guia completo dos arquivos, as decisões de design e as convenções de código. Leia antes de mudar o jogo.
+
+### O que a simulação simplifica
 
 - Escritas não apagam o que está no cache.
 - O servidor não fica ocupado enquanto espera o banco.
 - Custos e capacidades são números de jogo, não preços reais.
 
-A fonte Inter usa a licença OFL, em `fontes/LICENCA-Inter.txt`.
+## Licença
+
+O jogo usa a [licença MIT](LICENSE), © 2026 Lucas Scommegna. A fonte Inter continua com a licença dela, a [OFL](fontes/LICENCA-Inter.txt).

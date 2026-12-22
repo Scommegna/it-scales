@@ -2,13 +2,18 @@ class_name TesteTela
 extends Teste
 ## Base dos testes que abrem o jogo e usam o mouse como uma pessoa usaria.
 
+const TELA := Vector2i(1600, 900)
+const FINAL := "res://scripts/fases/fase_1_10.gd"
+
+var arquivo := FINAL ## fase que o teste abre
 var jogo: Control
 var quadro: Quadro
 
 
 func preparar() -> void:
-	arvore.root.size = Vector2i(1600, 900)
+	arvore.root.size = TELA
 	jogo = load("res://cenas/jogo.tscn").instantiate()
+	jogo.arquivo = arquivo
 	arvore.root.add_child(jogo)
 	await quadros(5)
 	quadro = jogo._quadro
@@ -29,12 +34,7 @@ func mover(pos: Vector2, apertado := false) -> void:
 
 
 func botao(pos: Vector2, apertar: bool, qual := MOUSE_BUTTON_LEFT) -> void:
-	var e := InputEventMouseButton.new()
-	e.position = pos
-	e.global_position = pos
-	e.button_index = qual
-	e.pressed = apertar
-	arvore.root.push_input(e, true)
+	arvore.root.push_input(Eventos.clique(pos, apertar, qual), true)
 	await quadros(1)
 
 
@@ -53,11 +53,12 @@ func arrastar(de: Vector2, para: Vector2) -> void:
 
 
 func tecla(codigo: Key) -> void:
-	var e := InputEventKey.new()
-	e.keycode = codigo
-	e.pressed = true
-	arvore.root.push_input(e, true)
-	await quadros(1)
+	for apertada: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = codigo
+		e.pressed = apertada
+		arvore.root.push_input(e, true)
+		await quadros(1)
 
 
 func na_tela(pos: Vector2) -> Vector2:
@@ -92,7 +93,13 @@ func simular() -> void:
 
 
 func texto_resultado() -> String:
+	return textos(jogo._resultado)
+
+
+## O que se lê em rótulos e botões, no idioma em uso.
+func textos(onde: Node) -> String:
 	var partes: Array[String] = []
-	for l: Label in jogo._resultado.find_children("*", "Label", true, false):
-		partes.append(l.text)
+	for classe: String in ["Label", "Button"]:
+		for c: Control in onde.find_children("*", classe, true, false):
+			partes.append(c.atr(c.get("text")))
 	return "\n".join(partes)

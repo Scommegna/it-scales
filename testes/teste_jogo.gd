@@ -81,7 +81,7 @@ func teste_botoes_de_velocidade() -> void:
 
 
 func teste_dicas_avancam_uma_por_vez() -> void:
-	for esperada: String in Fase01.DICAS:
+	for esperada: String in jogo._fase.dicas:
 		await clicar(meio(jogo._botao_dica))
 		igual(jogo._texto_dica.text, esperada, "dica")
 
@@ -107,4 +107,16 @@ func teste_recomecar_volta_ao_inicio() -> void:
 	await clicar(meio(jogo._editar[0]))
 	igual(quadro.pecas.size(), 3, "peças")
 	igual(jogo._texto_dica.text, "", "dica")
-	igual(jogo._metas["custo"].text, "R$ 100", "custo mostrado")
+	igual(jogo._metas[Fase.Meta.CUSTO].text, "R$ 100", "custo mostrado")
+
+
+func teste_aviso_repetido_fica_na_tela_o_tempo_todo() -> void:
+	Engine.time_scale = 10.0
+	jogo._avisar("aviso")
+	await arvore.create_timer(3.0).timeout
+	jogo._avisar("aviso")
+	await arvore.create_timer(3.0).timeout
+	conferir(jogo._aviso.visible, "o segundo aviso não pode sumir com o tempo do primeiro")
+	await arvore.create_timer(3.0).timeout
+	conferir(not jogo._aviso.visible, "o aviso deveria sumir depois")
+	Engine.time_scale = 1.0

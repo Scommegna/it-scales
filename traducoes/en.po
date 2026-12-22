@@ -1,0 +1,640 @@
+# It Scales! em inglês. O msgid é o texto em português, igual ao do código.
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+# scripts/menu.gd
+msgid "Monte sistemas, ligue as peças e veja se eles aguentam o movimento."
+msgstr "Build systems, connect the pieces and see if they can handle the traffic."
+
+msgid "Jogar"
+msgstr "Play"
+
+msgid "Sair"
+msgstr "Quit"
+
+msgid "Um jogo sobre System Design, gratuito e de código aberto."
+msgstr "A free, open source game about System Design."
+
+# scripts/mapa.gd
+msgid "Escolha um capítulo"
+msgstr "Choose a chapter"
+
+msgid "Voltar ao menu"
+msgstr "Back to menu"
+
+msgid "Capítulo %d"
+msgstr "Chapter %d"
+
+msgid "Para quem quer detalhes"
+msgstr "For those who want details"
+
+msgid "Conceito: %s."
+msgstr "Concept: %s."
+
+msgid "Em construção"
+msgstr "Under construction"
+
+msgid "Este capítulo ainda não tem fases para jogar."
+msgstr "This chapter has no levels to play yet."
+
+msgid "Fases"
+msgstr "Levels"
+
+# scripts/capitulos.gd
+msgid "Aguentar o movimento"
+msgstr "Handle the traffic"
+
+msgid "Escalabilidade"
+msgstr "Scalability"
+
+msgid "A loja da Dona Lúcia ficou conhecida, e o movimento não para de crescer. Descubra o que trava primeiro quando chega gente demais."
+msgstr "Dona Lúcia's store has become well known, and the traffic keeps growing. Find out what jams first when too many people show up."
+
+msgid "Continuar no ar"
+msgstr "Stay online"
+
+msgid "Tolerância a falhas"
+msgstr "Fault tolerance"
+
+msgid "Computadores quebram, e quase sempre na pior hora. A loja precisa seguir aberta mesmo assim."
+msgstr "Computers break, and almost always at the worst time. The store has to stay open anyway."
+
+msgid "Deixar para depois"
+msgstr "Leave it for later"
+
+msgid "Processamento assíncrono"
+msgstr "Asynchronous processing"
+
+msgid "Nem todo trabalho precisa terminar enquanto o cliente espera. O que dá para fazer mais tarde?"
+msgstr "Not all work has to finish while the customer waits. What can be done later?"
+
+msgid "Responder rápido"
+msgstr "Respond quickly"
+
+msgid "Latência"
+msgstr "Latency"
+
+msgid "A loja aguenta o movimento, mas cada página demora. Para onde vai esse tempo?"
+msgstr "The store handles the traffic, but every page is slow. Where does that time go?"
+
+msgid "Copiar os dados"
+msgstr "Copy the data"
+
+msgid "Replicação"
+msgstr "Replication"
+
+msgid "Com um arquivo só, tudo para quando ele some. Com vários, alguém precisa manter todos iguais."
+msgstr "With a single file, everything stops when it disappears. With several, someone has to keep them all the same."
+
+msgid "Dividir os dados"
+msgstr "Split the data"
+
+msgid "Particionamento"
+msgstr "Partitioning"
+
+msgid "Os dados já não cabem em um lugar só. Como repartir sem perder nada de vista?"
+msgstr "The data no longer fits in one place. How do you split it without losing track of anything?"
+
+msgid "Concordar"
+msgstr "Agree"
+
+msgid "Consistência"
+msgstr "Consistency"
+
+msgid "Duas pessoas compram a última unidade no mesmo instante. Quem fica com ela?"
+msgstr "Two people buy the last unit at the same instant. Who gets it?"
+
+msgid "Avisar todo mundo"
+msgstr "Tell everyone"
+
+msgid "Eventos"
+msgstr "Events"
+
+msgid "Uma venda interessa ao estoque, à entrega e ao relatório. Como contar a todos sem atrasar a compra?"
+msgstr "A sale matters to inventory, delivery and reports. How do you tell them all without delaying the purchase?"
+
+msgid "Escolher o que importa"
+msgstr "Choose what matters"
+
+msgid "Trade-offs"
+msgstr "Trade-offs"
+
+msgid "Rápido, seguro e barato, tudo ao mesmo tempo, não dá. Agora as escolhas são suas."
+msgstr "Fast, safe and cheap, all at once, is not possible. Now the choices are yours."
+
+# scripts/catalogo.gd
+msgid "Clientes"
+msgstr "Clients"
+
+msgid "As pessoas usando a loja pelo celular ou computador. Cada bolinha que sai daqui é um pedido: abrir a página de um produto ou fechar uma compra."
+msgstr "The people using the store on a phone or computer. Each dot that leaves here is a request: opening a product page or completing a purchase."
+
+msgid "Os clientes conhecem um único endereço, por isso só sai um fio daqui."
+msgstr "Clients know a single address, so only one wire leaves here."
+
+msgid "Balanceador"
+msgstr "Load balancer"
+
+msgid "Funciona como quem organiza a fila do mercado: recebe todo mundo e manda cada pedido para um caixa diferente."
+msgstr "It works like the person organizing the line at a supermarket: takes everyone in and sends each request to a different checkout."
+
+msgid "Distribui em rodízio (round-robin). Aceita vários fios de saída."
+msgstr "Distributes in turns (round-robin). Accepts several outgoing wires."
+
+msgid "Servidor"
+msgstr "Server"
+
+msgid "O computador que roda o programa da loja. Ele monta a resposta de cada pedido, mas só consegue cuidar de alguns por vez. O resto espera na fila."
+msgstr "The computer that runs the store's program. It puts together the response to each request, but can only take care of a few at a time. The rest wait in the queue."
+
+msgid "Não guarda dados, então dá para ter vários iguais. Com um cache e um banco ligados, procura no cache primeiro."
+msgstr "It stores no data, so you can have several identical ones. With a cache and a database connected, it looks in the cache first."
+
+msgid "Cache"
+msgstr "Cache"
+
+msgid "Um bloquinho de anotações rápido. Guarda as respostas já vistas para não precisar buscar tudo de novo. Começa vazio e só ajuda em leituras."
+msgstr "A quick notepad. It keeps the answers it has already seen, so nobody has to fetch everything again. It starts empty and only helps with reads."
+
+msgid "Guarda cada produto depois da primeira busca. Escritas sempre passam direto. Funciona no caminho do banco ou ao lado do servidor (cache-aside)."
+msgstr "Stores each product after the first lookup. Writes always pass straight through. Works on the way to the database or beside the server (cache-aside)."
+
+msgid "Banco"
+msgstr "Database"
+
+msgid "O banco de dados é o arquivo oficial da loja: produtos, preços e compras. É onde a informação fica guardada de verdade."
+msgstr "The database is the store's official record: products, prices and purchases. It is where information is really kept."
+
+msgid "Por enquanto a loja usa um só. Dividir ou copiar um banco traz problemas novos, assunto para outros capítulos."
+msgstr "For now the store uses only one. Splitting or copying a database brings new problems, a subject for other chapters."
+
+msgid "Os clientes só fazem pedidos. A resposta volta sozinha pelo mesmo fio."
+msgstr "Clients only make requests. The response comes back by itself along the same wire."
+
+msgid "O banco só responde. A resposta volta sozinha pelo mesmo fio."
+msgstr "The database only responds. The response goes back by itself along the same wire."
+
+msgid "Sem um servidor no caminho, qualquer pessoa mexeria direto no banco."
+msgstr "Without a server in the way, anyone could tamper with the database directly."
+
+msgid "%s não envia pedidos para %s."
+msgstr "%s cannot send requests to %s."
+
+# scripts/quadro.gd
+msgid "Este componente faz parte da fase e não pode sair."
+msgstr "This component is part of the level and cannot be removed."
+
+msgid "Assim o pedido andaria em círculos e nunca chegaria ao fim."
+msgstr "That way the request would go around in circles and never reach the end."
+
+msgid "Daqui só sai um fio, então o novo substituiu o antigo."
+msgstr "Only one wire can leave here, so the new one replaced the old one."
+
+msgid "vazio"
+msgstr "empty"
+
+msgid "%d%% já anotado"
+msgstr "%d%% noted"
+
+msgid "fila: %d de %d"
+msgstr "queue: %d of %d"
+
+# scripts/grafico_trafego.gd
+msgid "%d por segundo"
+msgstr "%d per second"
+
+msgid "pico: %d por segundo"
+msgstr "peak: %d per second"
+
+# scripts/orientacao.gd
+msgid "Coloque um Servidor no quadro: clique nele aqui embaixo."
+msgstr "Place a Server on the board: click it down here."
+
+msgid "Arraste da bolinha laranja dos Clientes até o Servidor."
+msgstr "Drag from the orange dot on Clients to the Server."
+
+msgid "Ligue o Balanceador a cada um dos servidores."
+msgstr "Connect the Load balancer to each of the servers."
+
+msgid "O servidor não tem onde guardar as compras. Rode e veja, ou coloque um Banco."
+msgstr "The server has nowhere to store the purchases. Run it and see, or place a Database."
+
+msgid "Há um servidor sem saída. Ele precisa chegar aos dados."
+msgstr "There is a server with no way out. It needs to reach the data."
+
+msgid "O caminho está completo. Rode a simulação e veja se aguenta."
+msgstr "The path is complete. Run the simulation and see if it holds."
+
+msgid "Nenhum pedido está chegando em “%s”."
+msgstr "No requests are reaching “%s”."
+
+msgid "Monte sua solução e rode a simulação."
+msgstr "Build your solution and run the simulation."
+
+msgid "Alguns pedidos chegaram em “%s” e não tinham para onde ir. Falta ligar um fio na saída desse componente."
+msgstr "Some requests reached “%s” and had nowhere to go. A wire is missing from this component's output."
+
+msgid "Os pedidos foram atendidos, mas demoraram demais esperando na fila. Procure o componente que passa mais tempo cheio."
+msgstr "The requests were served, but spent too long waiting in the queue. Look for the component that stays full the longest."
+
+msgid "O sistema aguentou, mas passou do orçamento. Existe algum componente que quase não trabalha?"
+msgstr "The system held up, but went over budget. Is there any component that barely works?"
+
+msgid "A fila do servidor encheu e os pedidos novos foram recusados. Cada servidor atende até %d pedidos por segundo. Quantos chegavam em cada um no pico?"
+msgstr "The server's queue filled up and new requests were refused. Each server handles up to %d requests per second. How many were reaching each one at the peak?"
+
+msgid "Os servidores deram conta, mas todos perguntam ao mesmo banco, que atende até %d pedidos por segundo. O ponto mais lento mudou de lugar. Como fazer menos perguntas ao banco?"
+msgstr "The servers coped, but they all ask the same database, which handles up to %d requests per second. The slowest point has moved. How can you ask the database fewer questions?"
+
+msgid "A fila de “%s” encheu e os pedidos novos foram recusados."
+msgstr "The queue of “%s” filled up and new requests were refused."
+
+# scripts/jogo.gd
+msgid "Rodar simulação"
+msgstr "Run simulation"
+
+msgid "Pedir uma dica"
+msgstr "Ask for a hint"
+
+msgid "Parar"
+msgstr "Stop"
+
+msgid "Fase %s · %s"
+msgstr "Level %s · %s"
+
+msgid "Movimento previsto"
+msgstr "Expected traffic"
+
+msgid "Metas"
+msgstr "Goals"
+
+msgid "Erros"
+msgstr "Errors"
+
+msgid "até %d%% dos pedidos"
+msgstr "up to %d%% of requests"
+
+msgid "Tempo de resposta"
+msgstr "Response time"
+
+msgid "até %d ms para 95%% dos pedidos"
+msgstr "up to %d ms for 95%% of requests"
+
+msgid "Custo por mês"
+msgstr "Monthly cost"
+
+msgid "até R$ %d"
+msgstr "up to $%d"
+
+msgid "Velocidade da simulação"
+msgstr "Simulation speed"
+
+msgid "Recomeçar a fase"
+msgstr "Restart level"
+
+msgid "Voltar aos capítulos"
+msgstr "Back to chapters"
+
+msgid "Como jogar"
+msgstr "How to play"
+
+msgid "Para ligar, arraste da bolinha à direita de um componente até outro componente."
+msgstr "To connect, drag from the dot on the right of a component to another component."
+
+msgid "Para adicionar, clique em um componente embaixo do quadro ou arraste até o lugar certo."
+msgstr "To add, click a component below the board or drag it to the right place."
+
+msgid "Para apagar uma peça ou um fio, clique com o botão direito."
+msgstr "To delete a piece or a wire, right-click it."
+
+msgid "Clique em um componente para saber o que ele faz."
+msgstr "Click a component to learn what it does."
+
+msgid "Pedidos"
+msgstr "Requests"
+
+msgid "● Leitura: só quer ver algo"
+msgstr "● Read: just wants to see something"
+
+msgid "■ Escrita: muda algo, como uma compra"
+msgstr "■ Write: changes something, like a purchase"
+
+msgid "Cheio está indo, vazado está voltando com a resposta."
+msgstr "Filled is on its way, hollow is coming back with the response."
+
+msgid "Peça nova: %s"
+msgstr "New piece: %s"
+
+msgid "Custa R$ %d por mês"
+msgstr "Costs $%d per month"
+
+msgid "Atende %d pedidos ao mesmo tempo, %d ms cada um. Isso dá até %d por segundo. Até %d esperam na fila, e o resto vira erro."
+msgstr "Handles %d requests at the same time, %d ms each. That gives up to %d per second. Up to %d wait in the queue, and the rest become errors."
+
+msgid "Nesta fase, %d%% dos pedidos são leituras e %d%% são escritas."
+msgstr "In this level, %d%% of requests are reads and %d%% are writes."
+
+msgid "Remover"
+msgstr "Remove"
+
+msgid "Observe onde os pedidos se acumulam."
+msgstr "Watch where the requests pile up."
+
+msgid "Mude o desenho e rode de novo."
+msgstr "Change the design and run it again."
+
+msgid "Fase concluída. Dá para continuar mexendo e baixar o custo."
+msgstr "Level complete. You can keep tinkering and lower the cost."
+
+msgid "Fase concluída."
+msgstr "Level complete."
+
+msgid "R$ %d"
+msgstr "$%d"
+
+msgid "Rever as dicas"
+msgstr "Review the hints"
+
+msgid "Mais uma dica"
+msgstr "Another hint"
+
+msgid "O que você usou"
+msgstr "What you used"
+
+msgid "Desafio extra vencido: você gastou só R$ %d."
+msgstr "Extra challenge beaten: you spent only $%d."
+
+msgid "Desafio extra: %s"
+msgstr "Extra challenge: %s"
+
+msgid "Próxima fase: %s"
+msgstr "Next level: %s"
+
+msgid "Voltar ao quadro"
+msgstr "Back to the board"
+
+msgid "O sistema caiu"
+msgstr "The system went down"
+
+msgid "Ainda não foi desta vez"
+msgstr "Not quite this time"
+
+msgid "O que aconteceu"
+msgstr "What happened"
+
+msgid "Voltar e ajustar"
+msgstr "Go back and adjust"
+
+msgid "nenhuma resposta chegou"
+msgstr "no response arrived"
+
+msgid "95%% das respostas em até %d ms"
+msgstr "95%% of responses within %d ms"
+
+msgid "%d de %d pedidos falharam, %s, custo de R$ %d por mês."
+msgstr "%d of %d requests failed, %s, cost of $%d per month."
+
+# scripts/fases/fase_1_1.gd
+msgid "Loja no ar"
+msgstr "Store online"
+
+msgid "Dona Lúcia quer colocar a loja na internet. Por enquanto é uma página só, com o endereço e o horário. Falta um computador para mostrar essa página a quem pedir."
+msgstr "Dona Lúcia wants to put her store on the internet. For now it is a single page, with the address and opening hours. What's missing is a computer to show that page to whoever asks for it."
+
+msgid "Os clientes já estão no quadro, mas ninguém responde aos pedidos deles. Que peça embaixo do quadro faz esse trabalho?"
+msgstr "The clients are already on the board, but nobody answers their requests. Which piece below the board does that job?"
+
+msgid "Uma peça só recebe pedidos quando há um fio até ela. O fio nasce na bolinha à direita dos Clientes."
+msgstr "A piece only receives requests when a wire leads to it. The wire starts at the dot on the right of Clients."
+
+msgid "A loja está no ar"
+msgstr "The store is online"
+
+msgid "Cliente e servidor: um pede, o outro responde. A resposta volta pelo mesmo fio."
+msgstr "Client and server: one asks, the other responds. The response comes back along the same wire."
+
+msgid "Capacidade: os quadradinhos brancos do servidor são os pedidos atendidos naquele instante. Ele tem só 4, e com 40 pedidos por segundo ainda sobrou lugar."
+msgstr "Capacity: the server's white squares are the requests being handled at that instant. It has only 4, and with 40 requests per second there was still room to spare."
+
+# scripts/fases/fase_1_2.gd
+msgid "O caderno oficial"
+msgstr "The official ledger"
+
+msgid "Agora a loja também vende. Cada compra precisa ficar anotada em um lugar seguro, e o servidor não guarda nada depois que responde."
+msgstr "Now the store sells too. Every purchase has to be written down somewhere safe, and the server keeps nothing after it responds."
+
+msgid "Rode a simulação do jeito que está. Os pedidos chegam ao servidor, mas o que acontece com eles depois?"
+msgstr "Run the simulation as it is. The requests reach the server, but what happens to them next?"
+
+msgid "O servidor precisa perguntar os preços e anotar as compras em algum lugar. Qual peça guarda informação?"
+msgstr "The server needs to look up prices and write down purchases somewhere. Which piece stores information?"
+
+msgid "As compras estão guardadas"
+msgstr "The purchases are safe"
+
+msgid "Cada um no seu papel: o servidor calcula a resposta, e o banco guarda a informação."
+msgstr "Each in its own role: the server works out the response, and the database stores the information."
+
+msgid "Leitura e escrita: ver um preço só consulta o banco, e comprar muda o que está anotado nele. Essa diferença vai importar bastante."
+msgstr "Read and write: seeing a price only consults the database, while buying changes what is recorded in it. This difference will matter a lot."
+
+# scripts/fases/fase_1_3.gd
+msgid "Fila na porta"
+msgstr "Line at the door"
+
+msgid "A loja ficou conhecida no bairro, e um servidor já não dá conta. Dona Lúcia comprou o segundo, mas a fila continua igual."
+msgstr "The store became known in the neighborhood, and one server can no longer keep up. Dona Lúcia bought a second one, but the line is just as long."
+
+msgid "Rode a simulação e compare os dois servidores. Quantos pedidos cada um recebe?"
+msgstr "Run the simulation and compare the two servers. How many requests does each one receive?"
+
+msgid "Dos clientes só sai um fio, porque eles conhecem um endereço só. Quem poderia receber todo mundo nesse endereço e repartir o trabalho?"
+msgstr "Only one wire leaves the clients, because they know only one address. Who could take everyone in at that address and share out the work?"
+
+msgid "A fila andou"
+msgstr "The line is moving"
+
+msgid "Escala horizontal: em vez de uma máquina mais forte, várias iguais dividindo o trabalho."
+msgstr "Horizontal scaling: instead of one stronger machine, several identical ones sharing the work."
+
+msgid "Balanceamento de carga: a segunda máquina só ajuda quando alguém manda pedidos para ela."
+msgstr "Load balancing: the second machine only helps when someone sends requests to it."
+
+# scripts/fases/fase_1_4.gd
+msgid "Conta alta"
+msgstr "Hefty bill"
+
+msgid "Com medo de outra fila, Dona Lúcia alugou quatro servidores. Nada trava, mas a conta chegou a R$ 240 por mês. Corte gastos sem deixar ninguém esperando."
+msgstr "Afraid of another line, Dona Lúcia rented four servers. Nothing jams, but the bill has reached $240 per month. Cut costs without making anyone wait."
+
+msgid "Rode a simulação e olhe os quadradinhos dos servidores na hora mais cheia. Eles chegam a ficar todos ocupados?"
+msgstr "Run the simulation and look at the servers' squares at the busiest time. Do they ever all fill up?"
+
+msgid "Um servidor atende até 100 pedidos por segundo. Veja no gráfico quantos chegam no momento mais cheio, e não só no resto do dia."
+msgstr "A server handles up to 100 requests per second. Check the chart to see how many arrive at the busiest moment, not just during the rest of the day."
+
+msgid "A conta baixou e ninguém esperou"
+msgstr "The bill went down and nobody waited"
+
+msgid "Capacidade parada custa dinheiro: servidor sem trabalho aparece na conta do mesmo jeito."
+msgstr "Idle capacity costs money: a server with no work shows up on the bill all the same."
+
+msgid "Planejar pelo pico: na maior parte do tempo um servidor bastaria, mas é o momento mais cheio que decide quantos são necessários."
+msgstr "Planning for the peak: most of the time one server would be enough, but the busiest moment decides how many are needed."
+
+# scripts/fases/fase_1_5.gd
+msgid "Loja remendada"
+msgstr "Patched-up store"
+
+msgid "Um sobrinho da Dona Lúcia mexeu nos fios durante a madrugada. Agora parte dos clientes recebe erro, mesmo com três servidores alugados. Descubra o que ele fez."
+msgstr "Dona Lúcia's nephew fiddled with the wires overnight. Now some customers get errors, even with three rented servers. Find out what he did."
+
+msgid "Esta loja tem defeito. Rode a simulação e siga os pedidos."
+msgstr "This store has a fault. Run the simulation and follow the requests."
+
+msgid "dá para passar gastando R$ 160. Todos os servidores estão trabalhando?"
+msgstr "you can pass spending $160. Are all the servers working?"
+
+msgid "Rode em 0,5× e acompanhe um pedido de cada vez. Quais voltam com resposta e quais somem no caminho?"
+msgstr "Run at 0.5× and follow one request at a time. Which ones come back with a response and which vanish along the way?"
+
+msgid "Compare os três servidores: para funcionar, cada um precisa receber pedidos e também chegar aos dados."
+msgstr "Compare the three servers: to work, each one needs to receive requests and also reach the data."
+
+msgid "A loja foi consertada"
+msgstr "The store is fixed"
+
+msgid "O balanceador não sabe se um servidor funciona: ele continua mandando a parte de cada um, mesmo que ela se perca."
+msgstr "The load balancer doesn't know whether a server works: it keeps sending each one its share, even if that share gets lost."
+
+msgid "Investigar antes de comprar: o problema era o caminho dos pedidos, e não a falta de máquinas."
+msgstr "Investigate before buying: the problem was the path of the requests, not a lack of machines."
+
+# scripts/fases/fase_1_6.gd
+msgid "Produto da moda"
+msgstr "Trending product"
+
+msgid "Uma sandália da loja apareceu na novela. Todo mundo quer ver a mesma página ao mesmo tempo, e a loja voltou a travar."
+msgstr "A pair of sandals from the store appeared on a soap opera. Everyone wants to see the same page at the same time, and the store is jammed again."
+
+msgid "Rode a simulação e procure a fila que cresce. Ela está no mesmo lugar das fases anteriores?"
+msgstr "Run the simulation and look for the queue that grows. Is it in the same place as in earlier levels?"
+
+msgid "O banco atende 150 pedidos por segundo, e quase todos perguntam a mesma coisa. Será que ele precisa responder toda vez?"
+msgstr "The database handles 150 requests per second, and almost all of them ask the same thing. Does it really need to answer every time?"
+
+msgid "O banco respirou"
+msgstr "The database can breathe"
+
+msgid "O gargalo muda de lugar: mais servidores não ajudam quando quem trava é o banco."
+msgstr "The bottleneck moves: more servers don't help when it's the database that jams."
+
+msgid "Cache: guardar respostas repetidas evita perguntar de novo. Ele começa vazio e fica mais útil a cada pedido."
+msgstr "Cache: keeping repeated answers avoids asking again. It starts empty and becomes more useful with each request."
+
+# scripts/fases/fase_1_7.gd
+msgid "Cadernos demais"
+msgstr "Too many notebooks"
+
+msgid "O cache deu tão certo que Dona Lúcia comprou um para cada servidor. A conta disparou para R$ 290, e o banco continua ouvindo as mesmas perguntas."
+msgstr "The cache worked so well that Dona Lúcia bought one for each server. The bill shot up to $290, and the database still hears the same questions."
+
+msgid "Rode a simulação e compare o que cada cache já anotou."
+msgstr "Run the simulation and compare what each cache has noted so far."
+
+msgid "Quando um cache anota uma resposta, os outros dois ficam sabendo?"
+msgstr "When one cache notes down an answer, do the other two find out?"
+
+msgid "Um cache atende milhares de pedidos por segundo. Veja quantos chegam a cada um deles e quanto cada peça custa."
+msgstr "A cache handles thousands of requests per second. See how many reach each one and how much each piece costs."
+
+msgid "Um caderno para todos"
+msgstr "One notebook for everyone"
+
+msgid "Cache compartilhado: o que um servidor busca já serve para os outros, e o banco responde uma vez só."
+msgstr "Shared cache: what one server fetches is ready for the others, and the database answers only once."
+
+msgid "Caches separados aprendem tudo de novo, cada um por conta própria. Além de pagar mais, a loja pergunta mais ao banco."
+msgstr "Separate caches learn everything over again, each on its own. Besides paying more, the store asks the database more."
+
+# scripts/fases/fase_1_8.gd
+msgid "Cache na frente ou atrás?"
+msgstr "Cache in front or behind?"
+
+msgid "A novela acabou, mas a fama ficou. O movimento é ainda maior, quase todo de gente olhando a vitrine, e só há dinheiro para um servidor."
+msgstr "The soap opera ended, but the fame stayed. Traffic is even higher, almost all of it people window-shopping, and there is only money for one server."
+
+msgid "dá para passar gastando R$ 130. Todas as peças do seu desenho fazem falta?"
+msgstr "you can pass spending $130. Is every piece in your design needed?"
+
+msgid "Conte quantos pedidos chegam ao servidor no pico e compare com os 100 por segundo que ele atende."
+msgstr "Count how many requests reach the server at the peak and compare with the 100 per second it can handle."
+
+msgid "Um cache só poupa quem vem depois dele no caminho. No seu desenho, quem ele está poupando?"
+msgstr "A cache only spares whoever comes after it on the path. In your design, who is it sparing?"
+
+msgid "Um servidor deu conta de tudo"
+msgstr "One server handled it all"
+
+msgid "O lugar do cache muda quem ele alivia: atrás do servidor, poupa só o banco. Na frente, poupa os dois."
+msgstr "The cache's position changes who it relieves: behind the server, it spares only the database. In front, it spares both."
+
+msgid "O cache da frente responde sem incomodar o servidor. As compras, que são escritas, continuam indo até o banco."
+msgstr "The cache in front responds without bothering the server. Purchases, which are writes, still go all the way to the database."
+
+# scripts/fases/fase_1_9.gd
+msgid "Só compras"
+msgstr "Purchases only"
+
+msgid "É a última hora da liquidação. Ninguém mais olha a vitrine: quem entra já sabe o que quer e fecha a compra. O desenho que salvou a loja da última vez agora derruba tudo."
+msgstr "It's the final hour of the sale. Nobody is window-shopping anymore: whoever comes in already knows what they want and buys it. The design that saved the store last time now brings everything down."
+
+msgid "Este desenho já funcionou antes. Rode a simulação e veja o que mudou."
+msgstr "This design has worked before. Run the simulation and see what changed."
+
+msgid "Repare na forma dos pedidos que saem dos clientes. O que o cache faz com os quadrados?"
+msgstr "Notice the shape of the requests leaving the clients. What does the cache do with the squares?"
+
+msgid "Olhe a porcentagem escrita no cache e a fila do servidor. Cada peça está valendo o que custa?"
+msgstr "Look at the percentage written on the cache and at the server's queue. Is each piece worth what it costs?"
+
+msgid "Todas as compras foram atendidas"
+msgstr "All purchases were served"
+
+msgid "Cache não ajuda em escritas: cada compra é nova e precisa chegar ao banco."
+msgstr "Caches don't help with writes: each purchase is new and has to reach the database."
+
+msgid "O desenho certo depende do movimento: o que salva um dia de vitrine não serve para um dia de compras."
+msgstr "The right design depends on the traffic: what saves a window-shopping day doesn't work for a buying day."
+
+# scripts/fases/fase_1_10.gd
+msgid "Dia de promoção"
+msgstr "Sale day"
+
+msgid "A loja da Dona Lúcia vai anunciar uma promoção, e o movimento vai quadruplicar em poucos instantes. Monte um sistema que não caia."
+msgstr "Dona Lúcia's store is about to announce a sale, and traffic will quadruple in moments. Build a system that doesn't go down."
+
+msgid "dá para passar gastando R$ 190. O que acontece se o cache ficar em outro lugar?"
+msgstr "you can pass spending $190. What happens if the cache goes somewhere else?"
+
+msgid "Rode a simulação e olhe os quadradinhos de cada componente. Quando todos ficam cheios, os pedidos se acumulam na fila. Onde a fila enche primeiro?"
+msgstr "Run the simulation and look at each component's little squares. When they are all full, requests pile up in the queue. Where does the queue fill up first?"
+
+msgid "Um servidor sozinho atende 100 pedidos por segundo, e o pico é de 240. Mais servidores ajudam, mas alguém precisa dividir os pedidos entre eles."
+msgstr "A single server handles 100 requests per second, and the peak is 240. More servers help, but someone has to split the requests among them."
+
+msgid "Se os servidores já dão conta, olhe para o banco: ele atende 150 por segundo. Mais da metade dos pedidos só quer ver os mesmos produtos populares. Precisa mesmo perguntar ao banco toda vez?"
+msgstr "If the servers are already coping, look at the database: it handles 150 per second. More than half of the requests just want to see the same popular products. Does the database really need to be asked every time?"
+
+msgid "O sistema aguentou a promoção"
+msgstr "The system survived the sale"
+
+msgid "Balanceamento de carga: alguém reparte os pedidos para nenhuma máquina ficar sobrecarregada."
+msgstr "Load balancing: someone shares out the requests so no machine gets overloaded."
+
+msgid "Cache: guardar respostas repetidas alivia o ponto mais lento, que era o banco."
+msgstr "Cache: keeping repeated answers relieves the slowest point, which was the database."
