@@ -80,6 +80,16 @@ Run all the tests with:
 godot --headless --path . --script res://testes/rodar.gd
 ```
 
+And the linter with (Python 3.11 or newer):
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-lint.txt
+.venv/bin/gdlint scripts testes
+```
+
+Both also run on GitHub Actions for every pull request to `main`.
+
 [AGENTS.md](AGENTS.md), in Portuguese, has the full file guide, the design decisions and the code conventions. Read it before changing the game.
 
 ### What the simulation simplifies

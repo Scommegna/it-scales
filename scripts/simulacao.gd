@@ -3,10 +3,10 @@ extends RefCounted
 ## Simulação de tráfego, separada da tela. Avança 1 ms por passo e, com o mesmo
 ## desenho, dá sempre o mesmo resultado.
 
+enum Estado { INDO, VOLTANDO, FILA, ATENDENDO, FIM }
+
 const FIO := 12 ## ms para atravessar um fio
 const LIMITE_FALHAS := 45 ## com tantos erros, a simulação termina antes
-
-enum Estado { INDO, VOLTANDO, FILA, ATENDENDO, FIM }
 
 
 class Pedido:

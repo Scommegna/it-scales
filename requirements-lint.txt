@@ -1,0 +1,2 @@
+# Traz o gdlint, usado na esteira e no PC. A versão acompanha a do Godot.
+gdtoolkit==4.8.0

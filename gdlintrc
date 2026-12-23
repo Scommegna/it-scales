@@ -1,0 +1,8 @@
+# Regras do gdlint. As que não aparecem aqui seguem o padrão da ferramenta.
+disable:
+  # Os textos do jogo ficam inteiros em uma linha, idênticos ao msgid das traduções.
+  - max-line-length
+  # Sair cedo com return é a convenção do projeto.
+  - max-returns
+  # Cada teste é uma função pública, e um arquivo pode ter muitos.
+  - max-public-methods

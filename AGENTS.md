@@ -54,7 +54,7 @@ A pessoa escolhe o idioma no menu inicial, e o jogo lembra a escolha. Na primeir
 1. **Toda funcionalidade tem teste automatizado.** Ela só está pronta quando o teste existe e passa.
 2. **Toda funcionalidade que o jogador vê ou usa também tem teste end-to-end,** em `testes/teste_ponta_a_ponta.gd`: a partir da abertura do jogo, só com mouse e teclado simulados, até o resultado. Toda fase nova tem a sua partida completa.
 3. **Todo bug apontado é corrigido e ganha um teste automatizado.** O teste deve falhar sem a correção e passar com ela.
-4. Rode todos os testes antes de dar uma tarefa por concluída. Não apague nem enfraqueça um teste para fazê-lo passar.
+4. Rode o lint e todos os testes antes de dar uma tarefa por concluída. Não apague nem enfraqueça um teste para fazê-lo passar.
 5. **Não faça commits.** Quem faz os commits é a pessoa responsável pelo projeto. Deixe as alterações na pasta e diga o que mudou.
 
 ## Boas práticas de código
@@ -84,7 +84,7 @@ Valem para código novo e para o que você alterar, inclusive nos testes.
 - Declare os tipos de variáveis, parâmetros e retornos.
 - Número ou texto com significado, ou usado mais de uma vez, vira constante com nome. Medidas de layout e de desenho usadas uma vez podem ficar no lugar.
 - Comente o porquê, a unidade ou o que surpreende. Não narre o que a linha já diz.
-- Siga o estilo do GDScript: tabulação, duas linhas em branco entre funções, `_` no começo do que é interno, `snake_case` para funções e variáveis, `PascalCase` para classes e `MAIUSCULAS` para constantes. Em cada arquivo: sinais, constantes, variáveis e funções.
+- Siga o estilo do GDScript: tabulação, duas linhas em branco entre funções, `_` no começo do que é interno, `snake_case` para funções e variáveis, `PascalCase` para classes e `MAIUSCULAS` para constantes. Em cada arquivo: sinais, enums, constantes, variáveis e funções. O lint confere boa parte disso.
 
 **Ao terminar**
 
@@ -105,6 +105,20 @@ godot --path . --editor                                                    # abr
 godot --headless --path . --script res://testes/rodar.gd                   # roda todos os testes, inclusive os end-to-end
 godot --headless --path . --script res://testes/rodar.gd -- teste_quadro   # roda um arquivo só
 ```
+
+O lint é o `gdlint`, com as regras em `gdlintrc`. Instale uma vez, em um ambiente do Python só para ele:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-lint.txt
+.venv/bin/gdlint scripts testes                                            # roda o lint
+```
+
+## Esteira
+
+`.github/workflows/verificar.yml` roda o lint e os testes no GitHub Actions, em todo pull request para a `main` e em cada atualização dela. Os testes rodam com `--headless`, sem tela. Se o lint apontar um problema, corrija o código em vez de desligar a regra.
+
+O bloqueio do merge fica nas configurações do repositório no GitHub, que exigem as verificações `Lint` e `Testes`. Ao mudar esses nomes, mude lá também.
 
 ## Como escrever um teste
 
@@ -133,3 +147,5 @@ Crie uma função que começa com `teste_` em um arquivo `testes/teste_*.gd` que
 - `scripts/quadro.gd`: montar, ligar e apagar componentes.
 - `scripts/jogo.gd`: tela da fase, com painéis, botões e resultado.
 - `testes/eventos.gd`: cliques simulados.
+- `.github/workflows/verificar.yml`: esteira com lint e testes.
+- `gdlintrc` e `requirements-lint.txt`: regras e versão do lint.

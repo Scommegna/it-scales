@@ -80,6 +80,16 @@ Para rodar todos os testes:
 godot --headless --path . --script res://testes/rodar.gd
 ```
 
+E o lint (com Python 3.11 ou mais novo):
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-lint.txt
+.venv/bin/gdlint scripts testes
+```
+
+Os dois também rodam no GitHub Actions em todo pull request para a `main`.
+
 O [AGENTS.md](AGENTS.md) tem o guia completo dos arquivos, as decisões de design e as convenções de código. Leia antes de mudar o jogo.
 
 ### O que a simulação simplifica
