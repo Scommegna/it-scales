@@ -1,0 +1,17 @@
+#!/bin/sh
+# Barra commits feitos direto na main. Merges e pulls passam.
+# Fica no prepare-commit-msg, e não no pre-commit, porque o Git também o roda
+# em cherry-pick e revert, e --no-verify não o pula.
+
+protegida=main
+
+[ "$(git symbolic-ref --quiet --short HEAD)" = "$protegida" ] || exit 0
+git rev-parse --quiet --verify MERGE_HEAD >/dev/null && exit 0
+
+cat >&2 <<FIM
+Commit barrado: a $protegida não recebe commits diretos.
+Crie uma branch e tente de novo. As suas alterações vão junto:
+
+    git switch -c feat/nome-curto
+FIM
+exit 1
