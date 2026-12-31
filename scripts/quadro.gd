@@ -5,6 +5,7 @@ extends Control
 
 signal selecionou(id: int)
 signal mudou
+signal moveu ## a pessoa soltou uma peça que estava arrastando
 signal avisou(texto: String)
 
 const TAM := Vector2(120, 104)
@@ -47,13 +48,34 @@ func _notification(aviso: int) -> void:
 
 
 func recomecar() -> void:
-	pecas.clear()
-	_proximo_id = 0
-	simulacao = null
+	_limpar()
 	for item: Dictionary in fase.inicio:
 		_criar(item.tipo, item.pos * size, not item.get("livre", false))
 	for fio: Array in fase.fios:
 		pecas[fio[0]].saidas.append(fio[1])
+	selecionar(-1)
+	mudou.emit()
+
+
+## As peças como estão no quadro, com "pos" em fração dele, para guardar e restaurar depois.
+func montagem() -> Dictionary:
+	var m := {}
+	for id: int in pecas:
+		m[id] = pecas[id].duplicate(true)
+		m[id].pos /= size
+	return m
+
+
+## Volta ao que montagem() devolveu. Se não servir para esta fase, ela começa do zero.
+func restaurar(guardada: Dictionary) -> void:
+	if not _serve(guardada):
+		recomecar()
+		return
+	_limpar()
+	pecas = guardada.duplicate(true)
+	for id: int in pecas:
+		pecas[id].pos = _limitar(pecas[id].pos * size)
+		_proximo_id = maxi(_proximo_id, id + 1)
 	selecionar(-1)
 	mudou.emit()
 
@@ -198,8 +220,11 @@ func _soltar(pos: Vector2) -> void:
 
 
 func _largar() -> void:
+	var arrastava := _arrastando != -1
 	_ligando = -1
 	_arrastando = -1
+	if arrastava:
+		moveu.emit()
 
 
 func _apagar_em(pos: Vector2) -> void:
@@ -234,6 +259,29 @@ func _fio_em(pos: Vector2) -> Array:
 				if Geometry2D.get_closest_point_to_segment(pos, pontos[i - 1], pontos[i]).distance_to(pos) < 9:
 					return [de, para]
 	return []
+
+
+func _limpar() -> void:
+	pecas.clear()
+	_proximo_id = 0
+	simulacao = null
+
+
+## Uma versão nova do jogo pode mudar as peças da fase. Aí a montagem antiga não vale mais.
+func _serve(guardada: Dictionary) -> bool:
+	var fixas := {}
+	var permitidas := fase.paleta.duplicate()
+	for i in fase.inicio.size():
+		var item := fase.inicio[i]
+		if item.get("livre", false):
+			permitidas.append(item.tipo)
+		else:
+			fixas[i] = item.tipo
+	for id: int in guardada:
+		var peca: Dictionary = guardada[id]
+		if peca.fixa and fixas.get(id) != peca.tipo or not peca.fixa and peca.tipo not in permitidas:
+			return false
+	return guardada.has_all(fixas.keys())
 
 
 func _criar(tipo: String, pos: Vector2, fixa: bool) -> int:

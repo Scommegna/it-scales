@@ -46,6 +46,8 @@ The chapter map also shows eight chapters marked "Under construction". They are 
 
 The game is available in English, Brazilian Portuguese and Spanish. You can switch languages in the main menu.
 
+Your progress is saved automatically: completed levels get a check mark, and each board stays the way you left it.
+
 ## Running the game
 
 There is no ready-made download yet, so you run the game from the source code with [Godot 4.8](https://godotengine.org/download) (the standard version, without .NET).
