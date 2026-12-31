@@ -1,0 +1,38 @@
+name: Instalar o Godot
+description: Instala o Godot usado pelo projeto e, se pedido, os modelos de exportação.
+
+inputs:
+  modelos:
+    description: '"true" para instalar também os modelos de Linux, Windows e Mac'
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Baixar e conferir
+      shell: bash
+      env:
+        # Ao trocar a versão, troque também os SHA-256, que aparecem na página da versão no GitHub do Godot.
+        GODOT_VERSAO: 4.8-stable
+        GODOT_SHA256: df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
+        MODELOS_SHA256: b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78
+        COM_MODELOS: ${{ inputs.modelos }}
+      run: |
+        origem="https://github.com/godotengine/godot/releases/download/${GODOT_VERSAO}"
+        nome="Godot_v${GODOT_VERSAO}_linux.x86_64"
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot.zip" "$origem/$nome.zip"
+        echo "${GODOT_SHA256}  $RUNNER_TEMP/godot.zip" | sha256sum --check
+        mkdir "$RUNNER_TEMP/godot"
+        unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+        mv "$RUNNER_TEMP/godot/$nome" "$RUNNER_TEMP/godot/godot"
+        echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+
+        if [[ $COM_MODELOS == true ]]; then
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/modelos.zip" "$origem/Godot_v${GODOT_VERSAO}_export_templates.tpz"
+          echo "${MODELOS_SHA256}  $RUNNER_TEMP/modelos.zip" | sha256sum --check
+          destino="$HOME/.local/share/godot/export_templates/${GODOT_VERSAO/-/.}"
+          mkdir -p "$destino"
+          unzip -q -j "$RUNNER_TEMP/modelos.zip" templates/linux_release.x86_64 \
+            templates/windows_release_x86_64.exe templates/macos.zip -d "$destino"
+          rm "$RUNNER_TEMP/modelos.zip"
+        fi

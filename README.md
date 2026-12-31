@@ -53,7 +53,19 @@ Your progress is saved automatically: completed levels get a check mark, and eac
 
 ## Running the game
 
-There is no ready-made download yet, so you run the game from the source code with [Godot 4.8](https://godotengine.org/download) (the standard version, without .NET).
+### Download
+
+| System | File | How to open it |
+| --- | --- | --- |
+| Windows | [It-Scales-Windows.exe](https://github.com/Scommegna/it-scales/releases/latest/download/It-Scales-Windows.exe) | Open the file. If "Windows protected your PC" shows up, click **More info** and then **Run anyway**. |
+| Mac | [It-Scales-macOS.zip](https://github.com/Scommegna/it-scales/releases/latest/download/It-Scales-macOS.zip) | Unzip it and open the app. macOS blocks it the first time: go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. |
+| Linux | [It-Scales-Linux.AppImage](https://github.com/Scommegna/it-scales/releases/latest/download/It-Scales-Linux.AppImage) | Allow it to run as a program in the file's properties and open it. |
+
+The Windows and Linux files are for 64-bit Intel and AMD processors. The Mac one also works on Apple Silicon. The warnings appear because the game has no paid signing certificate, so only download it from the [releases page](https://github.com/Scommegna/it-scales/releases), which also has the earlier versions.
+
+### From the source code
+
+You need [Godot 4.8](https://godotengine.org/download) (the standard version, without .NET).
 
 1. Get a copy of this repository.
 2. Open Godot, click **Import** and choose the `project.godot` file.
@@ -90,10 +102,10 @@ And the linter with (Python 3.11 or newer):
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-lint.txt
-.venv/bin/gdlint scripts testes guia
+.venv/bin/gdlint scripts testes guia publicacao
 ```
 
-Both also run on GitHub Actions for every pull request to `main`.
+Both also run on GitHub Actions for every pull request to `main`. Each merge into `main` that passes them publishes a new version for the three systems.
 
 [AGENTS.md](AGENTS.md), in Portuguese, has the full file guide, the design decisions and the code conventions. Read it before changing the game. The [visual guide](GUIA-VISUAL.md), also in Portuguese, is the design system: when to use each color, text size and interface piece.
 

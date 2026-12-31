@@ -145,14 +145,30 @@ O lint é o `gdlint`, com as regras em `gdlintrc`. Instale uma vez, em um ambien
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-lint.txt
-.venv/bin/gdlint scripts testes guia                                       # roda o lint
+.venv/bin/gdlint scripts testes guia publicacao                            # roda o lint
 ```
 
 ## Esteira
 
-`.github/workflows/verificar.yml` roda o lint e os testes no GitHub Actions, em todo pull request para a `main` e em cada atualização dela. Os testes rodam com `--headless`, sem tela. Se o lint apontar um problema, corrija o código em vez de desligar a regra.
+`.github/workflows/verificar.yml` roda o lint e os testes no GitHub Actions, em todo pull request para a `main` e, chamado por `publicar.yml`, em cada atualização dela. Os testes rodam com `--headless`, sem tela. Se o lint apontar um problema, corrija o código em vez de desligar a regra.
 
 O bloqueio do merge fica nas configurações do repositório no GitHub, que exigem as verificações `Lint` e `Testes`. Ao mudar esses nomes, mude lá também.
+
+## Versões
+
+Cada merge na `main` que passa no lint e nos testes vira uma versão em Releases, com AppImage para Linux, `.exe` para Windows e um aplicativo para Mac. Quem faz isso é `.github/workflows/publicar.yml`, com os programas de `publicacao/`.
+
+- **O número sai dos commits desde a última versão.** Um `feat` muda o número do meio (0.1.0 vira 0.2.0) e os outros tipos mudam o último (0.1.0 vira 0.1.1). Um `!` muda o primeiro, mas antes da 1.0.0 muda o do meio. A primeira versão é a 0.1.0. A 1.0.0 sai quando a pessoa responsável criar a tag `v1.0.0`, à mão.
+- **O jogo exportado não leva testes nem ferramentas.** Pasta nova só para desenvolvimento entra em `exclude_filter`, nos três sistemas de `export_presets.cfg`, e em `testes/teste_publicacao.gd`.
+- **Os arquivos têm sempre o mesmo nome,** porque os links do `README.md` e do `LEIA-ME.md` apontam para a versão mais recente.
+- **Não há assinatura paga.** Windows e Mac mostram um aviso na primeira vez, e `publicacao/notas.md` explica como abrir.
+- **Ao trocar a versão do Godot,** mude `.github/actions/instalar-godot/action.yml`, com os SHA-256.
+
+Para montar no próprio computador, com os modelos de exportação do Godot instalados:
+
+```bash
+publicacao/montar.sh 0.0.0 /tmp/it-scales
+```
 
 ## Testador especialista
 
@@ -207,9 +223,15 @@ Crie uma função que começa com `teste_` em um arquivo `testes/teste_*.gd` que
 - `testes/macaco.gd`: usa o jogo inteiro ao acaso.
 - `testes/fotografar.gd`: guarda a imagem de uma fase.
 - `testes/partida.gd`: as ações de uma partida inteira, para os testes end-to-end.
+- `testes/git.gd`: base dos testes que usam um repositório temporário.
+- `testes/teste_publicacao.gd`: número da versão e o que vai no jogo exportado.
 - `testes/teste_falhas.gd`: regras das falhas e das peças do capítulo 2, em uma fase de laboratório. As do capítulo 1 estão em `testes/teste_simulacao.gd`.
 - `testes/teste_fases_capitulo_2.gd`: soluções e erros prováveis das fases do capítulo 2. Cada capítulo novo ganha o seu.
 - `.github/workflows/verificar.yml`: esteira com lint e testes.
+- `.github/workflows/publicar.yml`: publica uma versão a cada merge na `main`.
+- `.github/actions/instalar-godot/action.yml`: instala o Godot nas duas esteiras.
+- `export_presets.cfg`: como o Godot exporta para cada sistema.
+- `publicacao/`: número da versão, montagem dos três arquivos, licenças e o texto de cada versão.
 - `.github/pull_request_template.md`: modelo da descrição de todo pull request.
 - `.githooks/prepare-commit-msg` e `.githooks/commit-msg`: barram commit direto na `main` e mensagem fora do padrão. `testes/teste_hooks.gd` confere os dois em repositórios temporários.
 - `gdlintrc` e `requirements-lint.txt`: regras e versão do lint.

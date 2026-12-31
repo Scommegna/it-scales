@@ -53,7 +53,19 @@ O progresso é salvo sozinho: as fases vencidas ganham um ✓, e cada quadro fic
 
 ## Como abrir
 
-Ainda não há uma versão pronta para baixar. Por enquanto, o jogo abre a partir do código, com o [Godot 4.8](https://godotengine.org/download) (versão padrão, sem .NET).
+### Baixar
+
+| Sistema | Arquivo | Como abrir |
+| --- | --- | --- |
+| Windows | [It-Scales-Windows.exe](https://github.com/Scommegna/it-scales/releases/latest/download/It-Scales-Windows.exe) | Abra o arquivo. Se aparecer "O Windows protegeu o computador", clique em **Mais informações** e depois em **Executar assim mesmo**. |
+| Mac | [It-Scales-macOS.zip](https://github.com/Scommegna/it-scales/releases/latest/download/It-Scales-macOS.zip) | Descompacte e abra o aplicativo. O macOS bloqueia na primeira vez: vá em **Ajustes do Sistema > Privacidade e Segurança**, role a página e clique em **Abrir Mesmo Assim**. |
+| Linux | [It-Scales-Linux.AppImage](https://github.com/Scommegna/it-scales/releases/latest/download/It-Scales-Linux.AppImage) | Permita a execução como programa nas propriedades do arquivo e abra. |
+
+Os arquivos de Windows e Linux são para processadores Intel e AMD de 64 bits. O de Mac também funciona nos Apple Silicon. Os avisos aparecem porque o jogo não tem um certificado de assinatura, que é pago. Por isso, baixe só pela [página de versões](https://github.com/Scommegna/it-scales/releases), que também guarda as anteriores.
+
+### A partir do código
+
+Você precisa do [Godot 4.8](https://godotengine.org/download) (versão padrão, sem .NET).
 
 1. Copie este repositório para o seu computador.
 2. Abra o Godot, clique em **Importar** e escolha o arquivo `project.godot`.
@@ -90,10 +102,10 @@ E o lint (com Python 3.11 ou mais novo):
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-lint.txt
-.venv/bin/gdlint scripts testes guia
+.venv/bin/gdlint scripts testes guia publicacao
 ```
 
-Os dois também rodam no GitHub Actions em todo pull request para a `main`.
+Os dois também rodam no GitHub Actions em todo pull request para a `main`. Cada merge na `main` que passa por eles publica uma versão nova para os três sistemas.
 
 O [AGENTS.md](AGENTS.md) tem o guia completo dos arquivos, as decisões de design e as convenções de código. Leia antes de mudar o jogo. O [guia visual](GUIA-VISUAL.md) é o design system: quando usar cada cor, tamanho de texto e peça de interface.
 

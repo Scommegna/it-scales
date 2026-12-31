@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=It Scales!
+Comment=Learn System Design by building it
+Comment[pt_BR]=Aprenda System Design construindo
+Comment[es]=Aprende System Design construyendo
+Exec=it-scales
+Icon=it-scales
+Categories=Game;Education;
+Terminal=false
