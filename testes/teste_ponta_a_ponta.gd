@@ -21,6 +21,12 @@ func limpar() -> void:
 	await quadros()
 
 
+## Fecha o jogo e abre de novo, no menu.
+func reabrir() -> void:
+	await limpar()
+	await preparar()
+
+
 func ir_aos_capitulos() -> void:
 	await clicar(meio(menu._jogar))
 	await quadros(3)
@@ -173,9 +179,8 @@ func teste_mudar_o_idioma_no_meio_nao_perde_o_desenho() -> void:
 
 func teste_o_idioma_escolhido_e_lembrado() -> void:
 	await escolher_idioma("Español")
-	await limpar()
 	TranslationServer.set_locale("pt")
-	await preparar()
+	await reabrir()
 	conferir("Jugar" in textos(menu), "o jogo deveria reabrir em espanhol")
 	conferir(menu._idiomas[2].button_pressed, "“Español” deveria continuar marcado")
 
@@ -196,6 +201,47 @@ func teste_sair_da_fase_nao_perde_o_desenho() -> void:
 	await clicar(meio(mapa._fases[9]))
 	conferir_tela(fase(10))
 	igual(quadro.pecas[0].saidas, [1], "fio puxado antes de sair")
+
+
+func teste_continuar_depois_de_fechar_o_jogo() -> void:
+	await ir_a_fase(1)
+	await clicar(meio(jogo._paleta[0]))
+	await puxar_fio(0, 1)
+	await levar(1, Vector2(0.7, 0.3))
+	await vencer("A loja está no ar")
+	await seguir(2)
+	var banco := await da_paleta(0, Vector2(0.85, 0.45))
+	await clicar(meio(jogo._voltar))
+	igual(fases_marcadas(), [1], "fases vencidas ao voltar aos capítulos")
+
+	await reabrir()
+	await ir_a_fase(1)
+	igual(fases_marcadas(), [1], "fases vencidas ao reabrir o jogo")
+	igual(quadro.pecas[0].saidas, [1], "fio puxado antes de fechar")
+	conferir((quadro.pecas[1].pos / quadro.size).distance_to(Vector2(0.7, 0.3)) < 0.01, "a peça deveria estar onde foi deixada")
+	await vencer("A loja está no ar")
+	await seguir(2)
+	conferir(quadro.pecas.has(banco), "a fase que ficou pela metade também volta")
+	await puxar_fio(1, banco)
+	await vencer("As compras estão guardadas")
+
+
+func teste_recomecar_vale_depois_de_fechar_o_jogo() -> void:
+	await ir_a_fase(1)
+	await clicar(meio(jogo._paleta[0]))
+	await puxar_fio(0, 1)
+	await vencer("A loja está no ar")
+	await fechar_resultado()
+	await clicar(meio(jogo._editar[0]))
+	await reabrir()
+	await ir_a_fase(1)
+	igual(quadro.pecas.size(), 1, "peças da fase recomeçada")
+	igual(fases_marcadas(), [1], "recomeçar não desfaz a vitória")
+
+
+## Números das fases com a marca de vencida na tela de capítulos.
+func fases_marcadas() -> Array:
+	return range(1, mapa._fases.size() + 1).filter(func(n: int) -> bool: return "✓" in mapa._fases[n - 1].text)
 
 
 func teste_esc_fecha_o_resultado_antes_de_sair_da_fase() -> void:

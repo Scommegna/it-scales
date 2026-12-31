@@ -46,6 +46,8 @@ O mapa também mostra oito capítulos marcados como "Em construção". Eles são
 
 O jogo está em português do Brasil, inglês e espanhol. O idioma é escolhido no menu inicial.
 
+O progresso é salvo sozinho: as fases vencidas ganham um ✓, e cada quadro fica como você deixou.
+
 ## Como abrir
 
 Ainda não há uma versão pronta para baixar. Por enquanto, o jogo abre a partir do código, com o [Godot 4.8](https://godotengine.org/download) (versão padrão, sem .NET).

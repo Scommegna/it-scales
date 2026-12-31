@@ -27,6 +27,8 @@ O jogo é dividido em capítulos, e cada capítulo em fases.
 
 O jogo abre no menu inicial, passa pelo diagrama de capítulos e chega à fase. O diagrama parece um quadro de desenho de System Design: cada capítulo é uma figura geométrica, ligada à seguinte. Capítulo sem fases aparece tracejado e "Em construção". Voltar de uma fase não apaga o que a pessoa montou.
 
+O jogo salva sozinho. Cada mudança no quadro e cada vitória vão para `user://progresso.cfg`, e ao reabrir o jogo a pessoa continua de onde parou. Fase vencida ganha um ✓ na tela de capítulos. "Recomeçar a fase" apaga a montagem guardada, mas não a vitória.
+
 ## Design aprovado
 
 O visual da primeira fase, "Dia de promoção", foi aprovado e é o padrão para as próximas telas e fases. Não mude esse padrão sem pedido.
@@ -134,6 +136,7 @@ Crie uma função que começa com `teste_` em um arquivo `testes/teste_*.gd` que
 - `scripts/mapa.gd` e `scripts/quadro_capitulos.gd`: tela de capítulos e o diagrama dela.
 - `scripts/idiomas.gd`: idiomas do jogo, escolha lembrada e tradução fora das telas.
 - `traducoes/en.po` e `traducoes/es.po`: os textos em inglês e espanhol.
+- `scripts/progresso.gd`: save automático, com as fases vencidas e a montagem de cada uma.
 - `scripts/estilo.gd`: cores e fontes.
 - `scripts/figuras.gd`: fundo quadriculado, figuras geométricas e texto centralizado.
 - `scripts/icones.gd`: o ícone de cada componente.

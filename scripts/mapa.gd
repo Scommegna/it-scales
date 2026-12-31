@@ -5,6 +5,8 @@ extends Tela
 signal abriu_fase(arquivo: String)
 signal voltou
 
+const MARCA_VENCIDA := "  ✓"
+
 var _quadro: QuadroCapitulos
 var _ficha: VBoxContainer
 var _voltar: Button
@@ -29,6 +31,13 @@ func _ready() -> void:
 	_quadro.selecionou.connect(_mostrar_ficha)
 	_quadro.abriu.connect(_abrir)
 	_quadro.selecionar(0)
+	visibility_changed.connect(_ao_aparecer)
+
+
+## A pessoa pode voltar de uma fase que acabou de vencer.
+func _ao_aparecer() -> void:
+	if is_visible_in_tree():
+		_mostrar_ficha(_quadro.selecionado)
 
 
 func _retraduzir() -> void:
@@ -55,6 +64,8 @@ func _mostrar_ficha(indice: int) -> void:
 	var lista := _coluna(0, _ficha, 7)
 	for arquivo: String in c.fases:
 		var nome := "%s  %s" % [Capitulos.numero(arquivo), tr(Capitulos.abrir(arquivo).titulo)]
+		if Progresso.venceu(arquivo):
+			nome += MARCA_VENCIDA
 		var b := _botao_destaque(nome, abriu_fase.emit.bind(arquivo), lista)
 		b.custom_minimum_size.y = 40
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT

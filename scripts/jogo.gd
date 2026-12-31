@@ -42,7 +42,10 @@ func _ready() -> void:
 	_montar_tela()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	_quadro.recomecar()
+	_quadro.restaurar(Progresso.montagem_da(arquivo))
+	# Só daqui em diante, para guardar o que a pessoa fez e não a abertura da fase.
+	_quadro.mudou.connect(_guardar)
+	_quadro.moveu.connect(_guardar)
 
 
 func _process(delta: float) -> void:
@@ -107,6 +110,7 @@ func _terminar() -> void:
 	var perdidas := _fase.metas_perdidas(_sim, _quadro.custo())
 	_orientar()
 	if perdidas.is_empty():
+		Progresso.vencer(arquivo)
 		_mostrar_vitoria()
 	else:
 		_mostrar_derrota(perdidas)
@@ -127,6 +131,11 @@ func _recomecar() -> void:
 	_texto_dica.text = ""
 	_botao_dica.text = TEXTO_DICA
 	_quadro.recomecar()
+	Progresso.esquecer_montagem(arquivo)
+
+
+func _guardar() -> void:
+	Progresso.guardar_montagem(arquivo, _quadro.montagem())
 
 
 ## O idioma só muda no menu, então a fase está escondida e sem resultado aberto.
