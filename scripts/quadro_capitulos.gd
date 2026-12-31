@@ -80,9 +80,9 @@ func _desenhar_fio(de: int, para: int) -> void:
 	var b := onde(para) - direcao * (RAIO + 26)
 	var cor := Estilo.fio
 	if Capitulos.disponivel(para):
-		draw_line(a, b, cor, 3, true)
+		draw_line(a, b, cor, Estilo.LARGURA_FIO, true)
 	else:
-		Figuras.tracejado(self, PackedVector2Array([a, b]), cor, 3)
+		Figuras.tracejado(self, PackedVector2Array([a, b]), cor, Estilo.LARGURA_FIO)
 	var lado := direcao.orthogonal() * 8
 	draw_colored_polygon(PackedVector2Array([b + direcao * 12, b + lado, b - lado]), cor)
 
@@ -93,6 +93,6 @@ func _desenhar_capitulo(i: int) -> void:
 	var centro := onde(i)
 	var cor := Estilo.acao if pronto else Estilo.SUAVE
 	Figuras.desenhar(self, c.figura, centro, RAIO, cor, pronto, 5.0 if i == selecionado else 0.0)
-	Figuras.escrever(self, Estilo.NEGRITO, str(i + 1), centro + Vector2(0, 12), LARGURA_NOME, 34, Color.WHITE if pronto else Estilo.SUAVE)
-	Figuras.escrever(self, Estilo.NEGRITO, tr(c.nome), centro + Vector2(0, RAIO + 34), LARGURA_NOME, 18, Estilo.TINTA)
-	Figuras.escrever(self, Estilo.NORMAL, tr(c.conceito if pronto else "Em construção"), centro + Vector2(0, RAIO + 56), LARGURA_NOME, 15, Estilo.SUAVE)
+	Figuras.escrever(self, Estilo.NEGRITO, str(i + 1), centro + Vector2(0, 12), LARGURA_NOME, Estilo.Tamanho.NUMERO, Estilo.SOBRE_COR if pronto else Estilo.SUAVE)
+	Figuras.escrever(self, Estilo.NEGRITO, tr(c.nome), centro + Vector2(0, RAIO + 34), LARGURA_NOME, Estilo.Tamanho.SECAO, Estilo.TINTA)
+	Figuras.escrever(self, Estilo.NORMAL, tr(c.conceito if pronto else "Em construção"), centro + Vector2(0, RAIO + 56), LARGURA_NOME, Estilo.Tamanho.DETALHE, Estilo.SUAVE)

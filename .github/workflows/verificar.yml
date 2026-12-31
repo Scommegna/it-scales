@@ -1,12 +1,12 @@
 # Esteira do projeto: lint e testes em todo pull request para a main.
+# Na main, quem chama este arquivo é o publicar.yml, antes de publicar uma versão.
 # Os nomes "Lint" e "Testes" são os que a proteção da main exige no GitHub. Se mudar aqui, mude lá.
 name: Verificar
 
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -30,27 +30,16 @@ jobs:
       - name: Instalar o lint
         run: pip install -r requirements-lint.txt
       - name: Rodar o lint
-        run: gdlint scripts testes
+        run: gdlint scripts testes guia publicacao
 
   testes:
     name: Testes
     runs-on: ubuntu-24.04
     timeout-minutes: 10 # normalmente leva cerca de um minuto; o limite pega teste preso
-    env:
-      # Ao trocar a versão, troque também o SHA-256, que aparece na página da versão no GitHub do Godot.
-      GODOT_VERSAO: 4.8-stable
-      GODOT_SHA256: df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
     steps:
       - uses: actions/checkout@v7
       - name: Instalar o Godot
-        run: |
-          nome="Godot_v${GODOT_VERSAO}_linux.x86_64"
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSAO}/${nome}.zip"
-          echo "${GODOT_SHA256}  $RUNNER_TEMP/godot.zip" | sha256sum --check
-          mkdir "$RUNNER_TEMP/godot"
-          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
-          mv "$RUNNER_TEMP/godot/$nome" "$RUNNER_TEMP/godot/godot"
-          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+        uses: ./.github/actions/instalar-godot
       - name: Importar os arquivos do projeto
         run: godot --headless --path . --import
       # --headless dispensa tela, inclusive nos testes end-to-end, que simulam mouse e teclado.

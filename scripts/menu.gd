@@ -21,17 +21,17 @@ func _ready() -> void:
 	margem.add_child(recuo)
 	var c := _coluna(480, recuo)
 	c.alignment = BoxContainer.ALIGNMENT_CENTER
-	_titulo("It Scales!", 88, c)
-	_rotulo("Monte sistemas, ligue as peças e veja se eles aguentam o movimento.", 22, c)
+	_titulo("It Scales!", Estilo.Tamanho.MARCA, c)
+	_rotulo("Monte sistemas, ligue as peças e veja se eles aguentam o movimento.", Estilo.Tamanho.PAINEL, c)
 	_espaco(c, 20)
 	_jogar = _botao_destaque("Jogar", jogar.emit, c)
 	_sair = _botao("Sair", sair.emit, c)
 	for b: Button in [_jogar, _sair]:
 		b.custom_minimum_size = Vector2(260, 56)
 		b.size_flags_horizontal = SIZE_SHRINK_BEGIN
-		b.add_theme_font_size_override("font_size", 20)
+		b.add_theme_font_size_override("font_size", Estilo.Tamanho.ORIENTACAO)
 	_espaco(c, 20)
-	_rotulo("Um jogo sobre System Design, gratuito e de código aberto.", 16, c, Estilo.SUAVE)
+	_rotulo("Um jogo sobre System Design, gratuito e de código aberto.", Estilo.Tamanho.TEXTO, c, Estilo.SUAVE)
 	_espaco(c, 12)
 	_montar_idiomas(_linha(c, 8))
 

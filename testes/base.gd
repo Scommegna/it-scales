@@ -8,8 +8,12 @@ const L := Catalogo.BALANCEADOR
 const S := Catalogo.SERVIDOR
 const K := Catalogo.CACHE
 const B := Catalogo.BANCO
-
-const LIMITE_MS := 20000 ## tempo simulado em que qualquer desenho já terminou
+const V := Catalogo.VIGIA
+const P := Catalogo.PAGAMENTO
+const R := Catalogo.REPETIDOR
+const D := Catalogo.DISJUNTOR
+const T := Catalogo.LIMITADOR
+const COM_PAUSA := 1 ## ajuste do repetidor
 
 var arvore: SceneTree
 var falhas: Array[String] = []
@@ -39,17 +43,19 @@ func quadros(n := 2) -> void:
 
 
 ## saidas: para cada peça de "tipos", as posições das peças que recebem um fio dela.
-func simular_desenho(fase: Fase, tipos: Array, saidas: Array) -> Simulacao:
+## ajuste: a opção escolhida nas peças que têm ajuste
+func criar_simulacao(fase: Fase, tipos: Array, saidas: Array, ajuste := 0) -> Simulacao:
 	var desenho := {}
 	for i in tipos.size():
-		desenho[i] = {"tipo": tipos[i], "saidas": saidas[i]}
-	var sim := Simulacao.new(desenho, fase)
-	while not sim.terminou and sim.agora < LIMITE_MS:
-		sim.passo()
-	conferir(sim.terminou, "a simulação deveria terminar")
-	igual(sim.concluidos + sim.erros + sim.pedidos.size(), sim.criados, "nenhum pedido pode sumir")
+		desenho[i] = {"tipo": tipos[i], "saidas": saidas[i], "ajuste": ajuste}
+	return Simulacao.new(desenho, fase)
+
+
+func simular_desenho(fase: Fase, tipos: Array, saidas: Array, ajuste := 0) -> Simulacao:
+	var sim := criar_simulacao(fase, tipos, saidas, ajuste)
+	igual(Explorador.defeitos_de(sim), [] as Array[String], "defeitos da simulação")
 	return sim
 
 
-func cumpre_metas(fase: Fase, tipos: Array, saidas: Array) -> bool:
-	return fase.metas_perdidas(simular_desenho(fase, tipos, saidas), Catalogo.custo(tipos)).is_empty()
+func cumpre_metas(fase: Fase, tipos: Array, saidas: Array, ajuste := 0) -> bool:
+	return fase.metas_perdidas(simular_desenho(fase, tipos, saidas, ajuste), Catalogo.custo(tipos)).is_empty()

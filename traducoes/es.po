@@ -142,8 +142,8 @@ msgstr "Balanceador"
 msgid "Funciona como quem organiza a fila do mercado: recebe todo mundo e manda cada pedido para um caixa diferente."
 msgstr "Funciona como quien organiza la fila del supermercado: recibe a todos y manda cada petición a una caja diferente."
 
-msgid "Distribui em rodízio (round-robin). Aceita vários fios de saída."
-msgstr "Reparte por turnos (round-robin). Acepta varios cables de salida."
+msgid "Distribui em rodízio (round-robin). Aceita vários fios de saída. No jogo ele nunca cai. Na vida real, ele também precisa de um reserva."
+msgstr "Reparte por turnos (round-robin). Acepta varios cables de salida. En el juego nunca se cae. En la vida real, también necesita un reemplazo."
 
 msgid "Servidor"
 msgstr "Servidor"
@@ -160,8 +160,8 @@ msgstr "Caché"
 msgid "Um bloquinho de anotações rápido. Guarda as respostas já vistas para não precisar buscar tudo de novo. Começa vazio e só ajuda em leituras."
 msgstr "Una libreta de notas rápida. Guarda las respuestas ya vistas para no tener que buscar todo de nuevo. Empieza vacía y solo ayuda en las lecturas."
 
-msgid "Guarda cada produto depois da primeira busca. Escritas sempre passam direto. Funciona no caminho do banco ou ao lado do servidor (cache-aside)."
-msgstr "Guarda cada producto después de la primera búsqueda. Las escrituras siempre pasan de largo. Funciona en el camino a la base de datos o al lado del servidor (cache-aside)."
+msgid "Guarda cada produto depois da primeira busca. Escritas sempre passam direto. Funciona no caminho do banco ou ao lado do servidor (cache-aside). Na vida real, a anotação fica velha quando o preço muda, e é preciso apagá-la ou atualizá-la."
+msgstr "Guarda cada producto después de la primera búsqueda. Las escrituras siempre pasan de largo. Funciona en el camino a la base de datos o al lado del servidor (cache-aside). En la vida real, la nota queda vieja cuando cambia el precio, y hay que borrarla o actualizarla."
 
 msgid "Banco"
 msgstr "Base de datos"
@@ -184,6 +184,72 @@ msgstr "Sin un servidor en el camino, cualquier persona tocaría directamente la
 msgid "%s não envia pedidos para %s."
 msgstr "%s no puede enviar peticiones a %s."
 
+msgid "Vigia"
+msgstr "Vigía"
+
+msgid "Como o gerente que passa de caixa em caixa perguntando “tudo bem?”. Quando um servidor não responde, ele avisa o balanceador para não mandar mais ninguém para lá."
+msgstr "Como el gerente que pasa de caja en caja preguntando “¿todo bien?”. Cuando un servidor no responde, le avisa al balanceador para que no mande a nadie más allí."
+
+msgid "É o health check. Testa cada servidor do balanceador a cada %d ms e o devolve ao rodízio quando ele volta. Testar mais vezes acha a queda antes, mas na vida real um servidor só lento pode parecer morto. O losango nos fios é o teste."
+msgstr "Es el health check. Prueba cada servidor del balanceador cada %d ms y lo devuelve a la rotación cuando vuelve. Probar más seguido encuentra antes la caída, pero en la vida real un servidor que solo está lento puede parecer muerto. El rombo en los cables es la prueba."
+
+msgid "Pagamento"
+msgstr "Pago"
+
+msgid "A maquininha do cartão. É de outra empresa: a loja pede a cobrança e espera a resposta, sem poder consertar nada do lado de lá."
+msgstr "La terminal de tarjetas. Es de otra empresa: la tienda pide el cobro y espera la respuesta, sin poder arreglar nada del otro lado."
+
+msgid "Serviço externo. Só as compras passam por ele, em cerca de %d ms, antes de ir ao banco. Enquanto espera, o servidor mantém a vaga ocupada: é o quadradinho vazado."
+msgstr "Servicio externo. Solo las compras pasan por él, en unos %d ms, antes de ir a la base de datos. Mientras espera, el servidor mantiene el lugar ocupado: es el cuadradito hueco."
+
+msgid "Repetidor"
+msgstr "Repetidor"
+
+msgid "Como quem liga de novo quando dá ocupado. Se a cobrança falha, ele tenta outra vez antes de desistir da compra."
+msgstr "Como quien vuelve a llamar cuando da ocupado. Si el cobro falla, lo intenta otra vez antes de renunciar a la compra."
+
+msgid "São as novas tentativas (retry): até três depois da primeira. Com pausa crescente (backoff), espera %d, %d e %d ms. Na vida real, repetir pode cobrar duas vezes, assunto para outro capítulo. Ele não insiste se o disjuntor desistiu antes."
+msgstr "Son los reintentos (retry): hasta tres después del primer intento. Con pausa creciente (backoff), espera %d, %d y %d ms. En la vida real, repetir puede cobrar dos veces, tema para otro capítulo. No insiste si el disyuntor se rindió antes."
+
+msgid "Pausa entre tentativas"
+msgstr "Pausa entre intentos"
+
+msgid "Sem pausa"
+msgstr "Sin pausa"
+
+msgid "Crescente"
+msgstr "Creciente"
+
+msgid "Disjuntor"
+msgstr "Disyuntor"
+
+msgid "Como o disjuntor de casa: quando algo vai mal do outro lado, ele desarma. As compras recebem um “agora não dá” na hora, em vez de deixar todo mundo esperando."
+msgstr "Como el disyuntor de casa: cuando algo va mal del otro lado, salta. Las compras reciben un “ahora no se puede” al instante, en vez de dejar a todos esperando."
+
+msgid "Circuit breaker. Espera no máximo %d ms por resposta. Depois de %d falhas seguidas ele abre e recusa tudo. A cada %d ms deixa passar uma compra de teste, e fecha se ela der certo."
+msgstr "Circuit breaker. Espera como máximo %d ms por una respuesta. Después de %d fallas seguidas se abre y rechaza todo. Cada %d ms deja pasar una compra de prueba, y se cierra si sale bien."
+
+msgid "Limitador"
+msgstr "Limitador"
+
+msgid "Como o cartaz “máximo de 3 unidades por cliente”. Quem pede demais é barrado na porta, para sobrar lugar para os outros."
+msgstr "Como el cartel “máximo 3 unidades por cliente”. Quien pide demasiado se queda en la puerta, para que haya lugar para los demás."
+
+msgid "É o rate limiting. Cada endereço pode fazer até %d pedidos por segundo. Clientes ficam bem abaixo disso, e robôs não. Na vida real, pessoas na mesma rede podem dividir um endereço e ser barradas juntas."
+msgstr "Es el rate limiting. Cada dirección puede hacer hasta %d peticiones por segundo. Los clientes están muy por debajo de eso, y los bots no. En la vida real, personas en la misma red pueden compartir una dirección y quedar bloqueadas juntas."
+
+msgid "O vigia não recebe pedidos. O fio sai dele e vai até o balanceador."
+msgstr "El vigía no recibe peticiones. El cable sale de él y va hasta el balanceador."
+
+msgid "O vigia avisa o balanceador, que é quem escolhe o servidor de cada pedido."
+msgstr "El vigía le avisa al balanceador, que es quien elige el servidor de cada petición."
+
+msgid "O pagamento só responde. A resposta volta sozinha pelo mesmo fio."
+msgstr "El pago solo responde. La respuesta vuelve sola por el mismo cable."
+
+msgid "Quem pede a cobrança é o servidor."
+msgstr "Quien pide el cobro es el servidor."
+
 # scripts/quadro.gd
 msgid "Este componente faz parte da fase e não pode sair."
 msgstr "Este componente es parte del nivel y no se puede quitar."
@@ -203,12 +269,45 @@ msgstr "%d%% anotado"
 msgid "fila: %d de %d"
 msgstr "cola: %d de %d"
 
+msgid "sem pausa"
+msgstr "sin pausa"
+
+msgid "com pausa"
+msgstr "con pausa"
+
+msgid "fora do ar"
+msgstr "fuera de línea"
+
+msgid "muito lento"
+msgstr "muy lento"
+
+msgid "funcionando"
+msgstr "funcionando"
+
+msgid "testando"
+msgstr "probando"
+
+msgid "aberto"
+msgstr "abierto"
+
+msgid "fechado"
+msgstr "cerrado"
+
+msgid "%d barrados"
+msgstr "%d bloqueados"
+
 # scripts/grafico_trafego.gd
 msgid "%d por segundo"
 msgstr "%d por segundo"
 
 msgid "pico: %d por segundo"
 msgstr "pico: %d por segundo"
+
+msgid "tracejado: robôs"
+msgstr "punteado: bots"
+
+msgid "faixa: algo falha"
+msgstr "franja: algo falla"
 
 # scripts/orientacao.gd
 msgid "Coloque um Servidor no quadro: clique nele aqui embaixo."
@@ -238,8 +337,11 @@ msgstr "Arma tu solución e inicia la simulación."
 msgid "Alguns pedidos chegaram em “%s” e não tinham para onde ir. Falta ligar um fio na saída desse componente."
 msgstr "Algunas peticiones llegaron a “%s” y no tenían a dónde ir. Falta conectar un cable en la salida de ese componente."
 
-msgid "Os pedidos foram atendidos, mas demoraram demais esperando na fila. Procure o componente que passa mais tempo cheio."
-msgstr "Las peticiones se atendieron, pero tardaron demasiado esperando en la cola. Busca el componente que pasa más tiempo lleno."
+msgid "Os pedidos foram atendidos, mas demoraram demais esperando na fila. Procure o componente com a maior fila."
+msgstr "Las peticiones se atendieron, pero tardaron demasiado esperando en la cola. Busca el componente con la cola más larga."
+
+msgid "Os pedidos foram atendidos, mas algumas compras passaram muito tempo esperando a resposta do pagamento. Até quando vale a pena esperar?"
+msgstr "Las peticiones se atendieron, pero algunas compras pasaron mucho tiempo esperando la respuesta del pago. ¿Hasta cuándo vale la pena esperar?"
 
 msgid "O sistema aguentou, mas passou do orçamento. Existe algum componente que quase não trabalha?"
 msgstr "El sistema aguantó, pero se pasó del presupuesto. ¿Hay algún componente que casi no trabaja?"
@@ -252,6 +354,33 @@ msgstr "Los servidores aguantaron, pero todos preguntan a la misma base de datos
 
 msgid "A fila de “%s” encheu e os pedidos novos foram recusados."
 msgstr "La cola de “%s” se llenó y las peticiones nuevas fueron rechazadas."
+
+msgid "Puxe um fio do Vigia até quem reparte os pedidos."
+msgstr "Lleva un cable del Vigía hasta quien reparte las peticiones."
+
+msgid "Falta ligar um fio na saída de “%s”."
+msgstr "Falta conectar un cable a la salida de “%s”."
+
+msgid "Toda compra precisa ser cobrada, e há um servidor que não chega ao Pagamento."
+msgstr "Toda compra se tiene que cobrar, y hay un servidor que no llega al Pago."
+
+msgid "Um servidor desligou, e os pedidos mandados para ele se perderam. Havia outro para atender? E alguém avisou da queda?"
+msgstr "Un servidor se apagó, y las peticiones enviadas a él se perdieron. ¿Había otro para atender? ¿Y alguien avisó de la caída?"
+
+msgid "O pagamento falhou por alguns instantes, e as compras que chegaram nessa hora se perderam. Quanto dura cada falha, e quanto a loja espera antes de desistir?"
+msgstr "El pago falló por unos instantes, y las compras que llegaron en ese momento se perdieron. ¿Cuánto dura cada falla, y cuánto espera la tienda antes de rendirse?"
+
+msgid "O disjuntor esperou %d ms por uma resposta e desistiu das compras. O que acontecia depois dele nesse tempo?"
+msgstr "El disyuntor esperó %d ms por una respuesta y renunció a las compras. ¿Qué pasaba después de él en ese tiempo?"
+
+msgid "O disjuntor passou muito tempo aberto, recusando compras. De onde vieram tantas falhas seguidas?"
+msgstr "El disyuntor pasó mucho tiempo abierto, rechazando compras. ¿De dónde salieron tantas fallas seguidas?"
+
+msgid "As vagas dos servidores ficaram presas esperando o pagamento, e a fila encheu até para quem só queria olhar. Vale a pena esperar tanto?"
+msgstr "Los lugares de los servidores quedaron atascados esperando el pago, y la cola se llenó hasta para quien solo quería mirar. ¿Vale la pena esperar tanto?"
+
+msgid "A fila de “%s” encheu, e boa parte dela era de robôs. Eles precisavam ter chegado até ali?"
+msgstr "La cola de “%s” se llenó, y buena parte de ella era de bots. ¿Tenían que haber llegado hasta ahí?"
 
 # scripts/jogo.gd
 msgid "Rodar simulação"
@@ -397,6 +526,18 @@ msgstr "95%% de las respuestas en hasta %d ms"
 
 msgid "%d de %d pedidos falharam, %s, custo de R$ %d por mês."
 msgstr "%d de %d peticiones fallaron, %s, costo de $%d por mes."
+
+msgid "Vitrine no ar"
+msgstr "Vitrina en línea"
+
+msgid "pelo menos %d%% das leituras"
+msgstr "al menos %d%% de las lecturas"
+
+msgid "▲ Robô: ocupa lugar e não conta nas metas"
+msgstr "▲ Bot: ocupa lugar y no cuenta en las metas"
+
+msgid "Com um X vermelho, voltou sem dar certo."
+msgstr "Con una X roja, volvió sin éxito."
 
 # scripts/fases/fase_1_1.gd
 msgid "Loja no ar"
@@ -638,3 +779,228 @@ msgstr "Balanceo de carga: alguien reparte las peticiones para que ninguna máqu
 
 msgid "Cache: guardar respostas repetidas alivia o ponto mais lento, que era o banco."
 msgstr "Caché: guardar respuestas repetidas alivia el punto más lento, que era la base de datos."
+
+# scripts/fases/fase_2_1.gd
+msgid "Caiu, e agora?"
+msgstr "Se cayó, ¿y ahora?"
+
+msgid "A loja da Dona Lúcia roda em um computador só. Hoje, no meio do expediente, ele vai desligar sozinho. Ela aceita perder alguns pedidos, mas não quer ver a loja inteira sumir."
+msgstr "La tienda de Doña Lucía funciona en una sola computadora. Hoy, en plena jornada, se va a apagar sola. Ella acepta perder algunas peticiones, pero no quiere ver desaparecer la tienda entera."
+
+msgid "Rode a simulação e olhe para o servidor quando a faixa vermelha do gráfico começar. Quem atende os pedidos depois disso?"
+msgstr "Inicia la simulación y mira el servidor cuando empiece la franja roja del gráfico. ¿Quién atiende las peticiones después de eso?"
+
+msgid "Um computador vai cair de qualquer jeito. O que precisa existir antes, para a loja não depender só dele?"
+msgstr "Una computadora se va a caer de todos modos. ¿Qué tiene que existir antes, para que la tienda no dependa solo de ella?"
+
+msgid "Metade da loja continuou de pé"
+msgstr "La mitad de la tienda siguió en pie"
+
+msgid "Redundância: com uma cópia do servidor, a queda de um deixou de ser a queda da loja."
+msgstr "Redundancia: con una copia del servidor, la caída de uno dejó de ser la caída de la tienda."
+
+msgid "Defeito e pane são coisas diferentes: uma peça vai falhar mais cedo ou mais tarde, e o sistema em volta dela decide se o cliente percebe."
+msgstr "Un defecto y una caída del sistema son cosas distintas: una pieza va a fallar tarde o temprano, y el sistema que la rodea decide si el cliente lo nota."
+
+msgid "Metade dos pedidos ainda se perdeu depois da queda, porque o balanceador continuou mandando gente para o servidor desligado."
+msgstr "La mitad de las peticiones aún se perdió después de la caída, porque el balanceador siguió mandando gente al servidor apagado."
+
+# scripts/fases/fase_2_2.gd
+msgid "Quem está vivo?"
+msgstr "¿Quién está vivo?"
+
+msgid "Agora a loja tem dois servidores, mas o balanceador não percebe quando um deles desliga e continua mandando clientes para lá. Alguém precisa ficar de olho."
+msgstr "Ahora la tienda tiene dos servidores, pero el balanceador no se da cuenta cuando uno se apaga y sigue mandando clientes allí. Alguien tiene que estar atento."
+
+msgid "Rode a simulação e siga os pedidos durante a faixa vermelha. Quem ainda manda gente para o servidor desligado?"
+msgstr "Inicia la simulación y sigue las peticiones durante la franja roja. ¿Quién sigue mandando gente al servidor apagado?"
+
+msgid "O vigia não atende pedidos: ele dá um aviso. Quem precisa receber esse aviso para mudar o caminho dos clientes?"
+msgstr "El vigía no atiende peticiones: da un aviso. ¿Quién tiene que recibir ese aviso para cambiar el camino de los clientes?"
+
+msgid "O balanceador desviou da queda"
+msgstr "El balanceador esquivó la caída"
+
+msgid "Verificação de saúde: o vigia pergunta a cada servidor se está tudo bem, e quem não responde sai do rodízio até voltar."
+msgstr "Verificación de salud: el vigía le pregunta a cada servidor si todo está bien, y el que no responde sale de la rotación hasta que vuelva."
+
+msgid "Entre a queda e o próximo teste, alguns pedidos ainda se perdem. Nenhum aviso é instantâneo."
+msgstr "Entre la caída y la siguiente prueba, algunas peticiones aún se pierden. Ningún aviso es instantáneo."
+
+# scripts/fases/fase_2_3.gd
+msgid "Folga na medida"
+msgstr "Holgura justa"
+
+msgid "É véspera de feriado e a loja vai encher. Dona Lúcia fez as contas: dois servidores bastam para o movimento. Só que um deles vai cair bem na hora mais cheia."
+msgstr "Es víspera de feriado y la tienda se va a llenar. Doña Lucía hizo las cuentas: dos servidores bastan para el movimiento. Pero uno de ellos se va a caer justo en la hora más llena."
+
+msgid "dá para passar gastando R$ 200. Quem mais pode ajudar o servidor que sobra?"
+msgstr "se puede pasar gastando $200. ¿Quién más puede ayudar al servidor que queda?"
+
+msgid "Conte quantos pedidos chegam no pico e quantos os servidores atendem depois que um deles cai."
+msgstr "Cuenta cuántas peticiones llegan en el pico y cuántas atienden los servidores después de que uno se cae."
+
+msgid "São dois problemas: alguém precisa notar a queda, e quem continua de pé precisa dar conta de tudo."
+msgstr "Son dos problemas: alguien tiene que notar la caída, y quien sigue en pie tiene que poder con todo."
+
+msgid "A loja aguentou sem um servidor"
+msgstr "La tienda aguantó con un servidor menos"
+
+msgid "Folga (N + 1): se dois servidores bastam, três deixam um cair, e os outros dois dão conta do movimento."
+msgstr "Holgura (N + 1): si dos servidores bastan, con tres uno puede caerse y los otros dos se encargan del movimiento."
+
+msgid "A folga parece desperdício em um dia normal. O preço dela é o preço de não parar no pior dia."
+msgstr "La holgura parece un desperdicio en un día normal. Su precio es el precio de no parar en el peor día."
+
+# scripts/fases/fase_2_4.gd
+msgid "Crédito ou débito?"
+msgstr "¿Crédito o débito?"
+
+msgid "Até hoje, quem comprava pela internet pagava na entrega. Agora a loja vai aceitar cartão, e quem faz a cobrança é outra empresa. Nenhuma compra vale sem o sim dela."
+msgstr "Hasta hoy, quien compraba por internet pagaba al recibir. Ahora la tienda va a aceptar tarjeta, y quien hace el cobro es otra empresa. Ninguna compra vale sin su sí."
+
+msgid "Rode a simulação e compare as bolinhas com os quadrados. Quais voltam com resposta e quais somem no servidor?"
+msgstr "Inicia la simulación y compara las bolitas con los cuadrados. ¿Cuáles vuelven con respuesta y cuáles desaparecen en el servidor?"
+
+msgid "O cliente pode cair em qualquer um dos dois servidores. Os dois sabem para quem pedir a cobrança?"
+msgstr "El cliente puede llegar a cualquiera de los dos servidores. ¿Los dos saben a quién pedirle el cobro?"
+
+msgid "Cartão aprovado"
+msgstr "Tarjeta aprobada"
+
+msgid "Dependência externa: um pedaço da loja agora mora na casa de outra empresa, e você não manda nele."
+msgstr "Dependencia externa: una parte de la tienda ahora vive en casa de otra empresa, y ahí no mandas tú."
+
+msgid "Esperar ocupa lugar: enquanto a cobrança não volta, a vaga do servidor fica presa, no quadradinho vazado. Se o pagamento demorar, quem trava é a loja."
+msgstr "Esperar ocupa lugar: mientras el cobro no vuelve, el lugar del servidor queda atascado, en el cuadradito hueco. Si el pago tarda, la que se traba es la tienda."
+
+# scripts/fases/fase_2_5.gd
+msgid "Tenta de novo"
+msgstr "Inténtalo de nuevo"
+
+msgid "A empresa do cartão está com a conexão ruim: falha por um instante, volta, e falha outra vez. Cada tropeço desses custa uma compra para a Dona Lúcia."
+msgstr "La empresa de la tarjeta tiene mala conexión: falla un instante, vuelve, y falla otra vez. Cada uno de esos tropiezos le cuesta una compra a Doña Lucía."
+
+msgid "Cada falha do pagamento dura cerca de 150 ms. O que acontece com uma compra que chega bem nessa hora?"
+msgstr "Cada falla del pago dura unos 150 ms. ¿Qué pasa con una compra que llega justo en ese momento?"
+
+msgid "O repetidor tem um ajuste: clique nele para ver. Ligar de novo no mesmo segundo ou esperar um pouco dá o mesmo resultado?"
+msgstr "El repetidor tiene un ajuste: haz clic en él para verlo. ¿Volver a llamar en el mismo segundo da el mismo resultado que esperar un poco?"
+
+msgid "Nenhuma venda perdida por um tropeço"
+msgstr "Ninguna venta perdida por un tropiezo"
+
+msgid "Nova tentativa: falhas curtas se resolvem sozinhas, e basta pedir outra vez."
+msgstr "Reintento: las fallas cortas se resuelven solas, y basta con pedir otra vez."
+
+msgid "Pausa crescente: insistir sem parar gasta todas as tentativas durante a mesma falha e ainda enche de pedidos quem já está mal."
+msgstr "Pausa creciente: insistir sin parar gasta todos los intentos durante la misma falla y además llena de peticiones a quien ya está mal."
+
+# scripts/fases/fase_2_6.gd
+msgid "Melhor desistir"
+msgstr "Mejor rendirse"
+
+msgid "Hoje o cartão não falha, só demora uma eternidade. E o estranho é que até quem quer apenas olhar a vitrine está ficando de fora."
+msgstr "Hoy la tarjeta no falla, solo tarda una eternidad. Y lo extraño es que hasta quien solo quiere mirar la vitrina se está quedando fuera."
+
+msgid "Olhe os quadradinhos dos servidores durante a faixa vermelha. Eles estão trabalhando ou esperando?"
+msgstr "Mira los cuadraditos de los servidores durante la franja roja. ¿Están trabajando o esperando?"
+
+msgid "A resposta está demorando demais, e ninguém sabe se a cobrança foi feita. O que mais se perde enquanto o servidor insiste em esperar?"
+msgstr "La respuesta tarda demasiado y nadie sabe si el cobro se hizo. ¿Qué más se pierde mientras el servidor insiste en esperar?"
+
+msgid "A vitrine continuou aberta"
+msgstr "La vitrina siguió abierta"
+
+msgid "Falhar rápido: um “agora não dá” na hora libera o servidor para atender quem só quer olhar."
+msgstr "Fallar rápido: un “ahora no se puede” al instante libera al servidor para atender a quien solo quiere mirar."
+
+msgid "Conter o estrago: o cartão parou, e só as compras sentiram. Sem o disjuntor, a lentidão de uma peça virava a queda da loja inteira."
+msgstr "Contener el daño: la tarjeta se detuvo, y solo las compras lo sintieron. Sin el disyuntor, la lentitud de una pieza se convertía en la caída de toda la tienda."
+
+msgid "O disjuntor testa o caminho de tempos em tempos e volta sozinho quando o pagamento melhora."
+msgstr "El disyuntor prueba el camino de vez en cuando y vuelve solo cuando el pago mejora."
+
+# scripts/fases/fase_2_7.gd
+msgid "Robôs na porta"
+msgstr "Bots en la puerta"
+
+msgid "Um concorrente soltou um robô para copiar todos os preços da loja, sem parar. Ele não compra nada, mas ocupa o lugar de quem compra."
+msgstr "Un competidor soltó un bot para copiar todos los precios de la tienda, sin parar. No compra nada, pero ocupa el lugar de quien compra."
+
+msgid "Repare nos triângulos: são os pedidos do robô. Quantas vagas dos servidores eles ocupam?"
+msgstr "Fíjate en los triángulos: son las peticiones del bot. ¿Cuántos lugares de los servidores ocupan?"
+
+msgid "Mais servidores também atenderiam mais robôs. Em que ponto do caminho dá para separar quem pede demais?"
+msgstr "Más servidores también atenderían a más bots. ¿En qué punto del camino se puede separar a quien pide demasiado?"
+
+msgid "O robô ficou do lado de fora"
+msgstr "El bot se quedó afuera"
+
+msgid "Limite de pedidos: recusar alguns de propósito protege todos os outros."
+msgstr "Límite de peticiones: rechazar algunas a propósito protege a todas las demás."
+
+msgid "Quanto antes, melhor: barrado na porta, o robô não gasta balanceador, servidor nem banco."
+msgstr "Cuanto antes, mejor: detenido en la puerta, el bot no gasta balanceador, servidor ni base de datos."
+
+# scripts/fases/fase_2_8.gd
+msgid "Efeito dominó"
+msgstr "Efecto dominó"
+
+msgid "O cartão tropeçou, os repetidores insistiram, os servidores travaram esperando e a loja inteira caiu. Tudo por causa de uma peça que nem é da Dona Lúcia. Não deixe a primeira pedra derrubar as outras."
+msgstr "La tarjeta tropezó, los repetidores insistieron, los servidores se trabaron esperando y la tienda entera se cayó. Todo por una pieza que ni siquiera es de Doña Lucía. No dejes que la primera ficha derribe a las demás."
+
+msgid "Rode a simulação e veja qual peça trava primeiro, e qual trava depois dela."
+msgstr "Inicia la simulación y mira qué pieza se traba primero, y cuál se traba después."
+
+msgid "As duas faixas vermelhas são falhas diferentes. Na primeira, o pagamento cai e volta. E na segunda, o que ele faz?"
+msgstr "Las dos franjas rojas son fallas distintas. En la primera, el pago se cae y vuelve. Y en la segunda, ¿qué hace?"
+
+msgid "Insistir resolve uma das falhas e não adianta nada na outra. Que peça sabe perceber a diferença, e em que ponto do caminho ela consegue ver cada tentativa?"
+msgstr "Insistir resuelve una falla y no sirve en la otra. ¿Qué pieza sabe notar la diferencia, y en qué punto del camino puede ver cada intento?"
+
+msgid "Enquanto uma compra espera ou insiste, a vaga do servidor continua presa. Sobram vagas para quem só quer olhar?"
+msgstr "Mientras una compra espera o insiste, el lugar del servidor sigue atascado. ¿Quedan lugares para quien solo quiere mirar?"
+
+msgid "O dominó parou na primeira pedra"
+msgstr "El dominó se detuvo en la primera ficha"
+
+msgid "Falha em cascata: a peça que falhou não derrubou a loja. Quem derrubou foi a reação das outras, que esperaram demais."
+msgstr "Falla en cascada: la pieza que falló no derribó la tienda. La derribó la reacción de las demás, que esperaron demasiado."
+
+msgid "Repetidor e disjuntor se completam: um cuida da falha curta, e o outro percebe quando ela virou longa."
+msgstr "Repetidor y disyuntor se complementan: uno se encarga de la falla corta, y el otro nota cuándo se volvió larga."
+
+msgid "A ordem importa: com o disjuntor mais perto do pagamento, ele mede cada tentativa. Antes do repetidor, ele desistiria no meio das pausas."
+msgstr "El orden importa: con el disyuntor más cerca del pago, mide cada intento. Antes del repetidor, se rendiría en medio de las pausas."
+
+# scripts/fases/fase_2_9.gd
+msgid "Sábado de azar"
+msgstr "Sábado de mala suerte"
+
+msgid "Sábado de liquidação, e tudo quebra junto: o cartão tropeça, o robô volta, um servidor queima na pior hora e depois o cartão fica lento. A loja não pode fechar."
+msgstr "Sábado de liquidación y todo falla: la tarjeta tropieza, vuelve el bot, se quema un servidor en el peor momento y luego la tarjeta se pone lenta. La tienda no puede cerrar."
+
+msgid "dá para passar gastando R$ 280. Todo mundo que chega precisa mesmo de um servidor?"
+msgstr "se puede pasar gastando $280. ¿Todos los que llegan necesitan de verdad un servidor?"
+
+msgid "Resolva um problema por vez: rode, veja o que quebrou primeiro, cuide disso e rode de novo."
+msgstr "Resuelve un problema a la vez: simula, mira qué se rompió primero, encárgate de eso y simula de nuevo."
+
+msgid "Cada problema deste sábado já apareceu sozinho em uma fase anterior. Qual peça cuidou de cada um?"
+msgstr "Cada problema de este sábado ya apareció solo en un nivel anterior. ¿Qué pieza se encargó de cada uno?"
+
+msgid "Conte as vagas que sobram depois que um servidor queima. Uma compra ocupa a vaga por mais tempo que uma visita."
+msgstr "Cuenta los lugares que quedan cuando se quema un servidor. Una compra ocupa el lugar más tiempo que una visita."
+
+msgid "A loja não fechou nem no pior sábado"
+msgstr "La tienda no cerró ni en el peor sábado"
+
+msgid "Defesa em camadas: cada peça cobre um tipo de falha, e nenhuma delas sozinha segurava este sábado."
+msgstr "Defensa en capas: cada pieza cubre un tipo de falla, y ninguna de ellas sola aguantaba este sábado."
+
+msgid "Cair com elegância: nas piores horas a loja vendeu menos, mas a vitrine continuou de pé."
+msgstr "Caer con elegancia: en las peores horas la tienda vendió menos, pero la vitrina siguió en pie."
+
+msgid "Ensaiar o desastre: grandes empresas desligam máquinas de propósito para testar o sistema antes da hora. Foi o que você acabou de fazer."
+msgstr "Ensayar el desastre: grandes empresas apagan máquinas a propósito para probar el sistema antes de tiempo. Es lo que acabas de hacer."

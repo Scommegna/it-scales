@@ -1,89 +1,6 @@
-extends TesteTela
-## Partidas inteiras, da abertura do jogo ao resultado, só com mouse e teclado.
-## Aqui nada chama as funções do jogo: tudo passa pelos mesmos cliques de quem joga.
-
-var principal: Control
-var menu: Menu
-var mapa: Mapa
-
-
-## Abre o jogo pela cena inicial. Cada teste começa no menu.
-func preparar() -> void:
-	arvore.root.size = TELA
-	principal = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
-	arvore.root.add_child(principal)
-	await quadros(5)
-	menu = principal.telas["menu"]
-
-
-func limpar() -> void:
-	principal.queue_free()
-	await quadros()
-
-
-## Fecha o jogo e abre de novo, no menu.
-func reabrir() -> void:
-	await limpar()
-	await preparar()
-
-
-func ir_aos_capitulos() -> void:
-	await clicar(meio(menu._jogar))
-	await quadros(3)
-	mapa = principal.telas["capitulos"]
-
-
-func no_capitulo(indice: int) -> Vector2:
-	return mapa._quadro.get_global_transform() * mapa._quadro.onde(indice)
-
-
-## numero: 1 a 10. Sem número, abre a fase final.
-func ir_a_fase(numero := 10) -> void:
-	await ir_aos_capitulos()
-	await clicar(no_capitulo(0))
-	await clicar(meio(mapa._fases[numero - 1]))
-	await quadros(5)
-	pegar_fase(numero)
-
-
-func pegar_fase(numero: int) -> void:
-	jogo = principal.telas[fase(numero)]
-	quadro = jogo._quadro
-
-
-func fase(numero: int) -> String:
-	return Capitulos.LISTA[0].fases[numero - 1]
-
-
-func conferir_tela(nome: String) -> void:
-	for outra: String in principal.telas:
-		igual(principal.telas[outra].visible, outra == nome, "tela “%s” visível" % outra)
-
-
-func da_paleta(indice: int, onde: Vector2) -> int:
-	var antes := quadro.pecas.keys()
-	await arrastar(meio(jogo._paleta[indice]), na_tela(onde * quadro.size))
-	for id: int in quadro.pecas:
-		if id not in antes:
-			return id
-	conferir(false, "a peça da paleta deveria aparecer no quadro")
-	return 0
-
-
-func levar(id: int, onde: Vector2) -> void:
-	await arrastar(na_tela(quadro.pecas[id].pos), na_tela(onde * quadro.size))
-
-
-func apagar_fio(de: int, para: int) -> void:
-	var curva := quadro._curva(quadro.porta_saida(de), quadro.porta_entrada(para))
-	await clicar(na_tela(curva[12]))
-	await tecla(KEY_DELETE)
-	conferir(para not in quadro.pecas[de].saidas, "o fio deveria sumir")
-
-
-func fechar_resultado() -> void:
-	await clicar(meio(jogo._resultado.find_children("*", "Button", true, false)[-1]))
-	conferir(not jogo._resultado.visible, "o resultado deveria fechar")
+extends TestePartida
+## Partidas inteiras, da abertura do jogo ao resultado: navegação, idiomas, save e capítulo 1.
+## As partidas do capítulo 2 estão em teste_ponta_a_ponta_capitulo_2.gd.
 
 
 func teste_o_jogo_abre_no_menu_com_o_nome() -> void:
@@ -107,11 +24,13 @@ func teste_ir_e_voltar_com_o_teclado() -> void:
 	await quadros(3)
 	conferir_tela("capitulos")
 	mapa = principal.telas["capitulos"]
-	await tecla(KEY_RIGHT)
-	igual(mapa._quadro.selecionado, 1, "capítulo depois da seta")
+	for i in 2:
+		await tecla(KEY_RIGHT)
+	igual(mapa._quadro.selecionado, 2, "capítulo depois das setas")
 	await tecla(KEY_ENTER)
 	conferir_tela("capitulos")
-	await tecla(KEY_LEFT)
+	for i in 2:
+		await tecla(KEY_LEFT)
 	await tecla(KEY_ENTER)
 	await quadros(5)
 	conferir_tela(fase(1))
@@ -190,8 +109,9 @@ func teste_passar_por_todos_os_capitulos() -> void:
 	for i in Capitulos.LISTA.size():
 		await clicar(no_capitulo(i))
 		conferir(Capitulos.LISTA[i].nome in textos(mapa._ficha), "ficha do capítulo %d" % (i + 1))
-		igual("ainda não tem fases" in textos(mapa._ficha), i > 0, "aviso do capítulo %d" % (i + 1))
-		igual(mapa._fases.size(), 10 if i == 0 else 0, "fases do capítulo %d" % (i + 1))
+		var fases: int = [10, 9][i] if i < 2 else 0
+		igual("ainda não tem fases" in textos(mapa._ficha), fases == 0, "aviso do capítulo %d" % (i + 1))
+		igual(mapa._fases.size(), fases, "fases do capítulo %d" % (i + 1))
 
 
 func teste_sair_da_fase_nao_perde_o_desenho() -> void:
@@ -322,23 +242,6 @@ func teste_vencer_o_desafio_extra() -> void:
 	conferir("Desafio extra vencido" in texto_resultado(), "deveria vencer o desafio extra")
 
 
-func vencer(titulo: String) -> void:
-	await simular()
-	conferir(titulo in texto_resultado(), "deveria vencer com “%s”, veio:\n%s" % [titulo, texto_resultado()])
-
-
-## Clica em "Próxima fase" no resultado e confere qual abriu.
-func seguir(numero: int) -> void:
-	for b: Button in jogo._resultado.find_children("*", "Button", true, false):
-		if b.text.begins_with("Próxima fase"):
-			await clicar(meio(b))
-			await quadros(5)
-			conferir_tela(fase(numero))
-			pegar_fase(numero)
-			return
-	conferir(false, "deveria oferecer a próxima fase")
-
-
 func teste_fase_1_1_loja_no_ar() -> void:
 	await ir_a_fase(1)
 	conferir("Peça nova: Servidor" in textos(jogo._ficha), "deveria apresentar o servidor")
@@ -445,7 +348,7 @@ func teste_fase_1_5_loja_remendada() -> void:
 func teste_fase_1_7_cadernos_demais() -> void:
 	await ir_a_fase(7)
 	await simular()
-	conferir("passou do orçamento" in texto_resultado(), "três caches custam demais")
+	conferir("demoraram demais" in texto_resultado(), "com três caches, o banco ouve perguntas demais")
 	await fechar_resultado()
 	for cache: int in [5, 7]:
 		await clicar(na_tela(quadro.pecas[cache].pos), MOUSE_BUTTON_RIGHT)
@@ -470,3 +373,36 @@ func teste_fase_1_9_so_compras() -> void:
 	await vencer("Todas as compras foram atendidas")
 	await seguir(10)
 	conferir("Dia de promoção" in textos(jogo), "a fase final vem em seguida")
+
+
+func teste_segurar_uma_tecla_troca_uma_tela_so() -> void:
+	await segurar_tecla(KEY_ENTER)
+	conferir_tela("capitulos")
+	await tecla(KEY_ENTER)
+	await quadros(3)
+	conferir_tela(fase(1))
+	await segurar_tecla(KEY_ESCAPE)
+	conferir_tela("capitulos")
+
+
+## Sem o servidor, a fase 1.9 passaria gastando menos: clientes, cache e banco.
+func teste_nao_da_para_pular_o_servidor() -> void:
+	await ir_a_fase(9)
+	await clicar(na_tela(quadro.pecas[2].pos), MOUSE_BUTTON_RIGHT)
+	await puxar_fio(1, 3)
+	igual(quadro.pecas[1].saidas, [], "saídas do cache da frente")
+	conferir(jogo._aviso.visible and jogo._aviso.text == Catalogo.BANCO_EXPOSTO, "deveria explicar o motivo")
+	await simular()
+	conferir("Ainda não" in texto_resultado() or "caiu" in texto_resultado(), "sem servidor, a loja não funciona")
+
+
+func teste_encolher_a_janela_nao_perde_uma_peca() -> void:
+	arvore.root.size = Vector2i(900, 1000)
+	await quadros(3)
+	await ir_a_fase()
+	await levar(1, Vector2(0.5, 0.95))
+	arvore.root.size = TELA
+	await quadros(3)
+	conferir(Rect2(Vector2.ZERO, TELA).has_point(na_tela(quadro.pecas[1].pos)), "a peça deveria continuar na tela")
+	await puxar_fio(0, 1)
+	igual(quadro.pecas[0].saidas, [1], "saídas dos clientes")

@@ -10,9 +10,9 @@ signal avisou(texto: String)
 
 const TAM := Vector2(120, 104)
 const RAIO_PORTA := 9.0
-const TAMANHO_NOME := 16
+const TAMANHO_NOME := Estilo.Tamanho.TEXTO
 
-var pecas := {} ## id -> { tipo, pos (centro), saidas: Array[int], fixa: bool }
+var pecas := {} ## id -> { tipo, pos (centro), saidas: Array[int], fixa: bool, ajuste: int, só em quem tem }
 var fase: Fase
 var simulacao: Simulacao
 var travado := false
@@ -25,6 +25,7 @@ var _arrastando := -1
 var _pegada := Vector2.ZERO
 var _ligando := -1
 var _falhas := {} ## id -> intensidade do alerta, de 1 a 0
+var _tamanho := Vector2.ZERO ## do quadro, antes da mudança mais recente
 
 
 func _ready() -> void:
@@ -42,7 +43,11 @@ func _process(delta: float) -> void:
 
 ## Sair da tela no meio de um arraste cancela o arraste.
 func _notification(aviso: int) -> void:
-	if aviso == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+	if aviso == NOTIFICATION_RESIZED:
+		if _tamanho != Vector2.ZERO:
+			_trazer_de_volta(_tamanho)
+		_tamanho = size
+	elif aviso == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
 		_largar()
 		fantasma = ""
 
@@ -50,7 +55,9 @@ func _notification(aviso: int) -> void:
 func recomecar() -> void:
 	_limpar()
 	for item: Dictionary in fase.inicio:
-		_criar(item.tipo, item.pos * size, not item.get("livre", false))
+		var id := _criar(item.tipo, item.pos * size, not item.get("livre", false))
+		if item.has("ajuste"):
+			pecas[id].ajuste = item.ajuste
 	for fio: Array in fase.fios:
 		pecas[fio[0]].saidas.append(fio[1])
 	selecionar(-1)
@@ -88,6 +95,8 @@ func desenho() -> Dictionary:
 	var d := {}
 	for id: int in pecas:
 		d[id] = {"tipo": pecas[id].tipo, "saidas": pecas[id].saidas.duplicate()}
+		if pecas[id].has("ajuste"):
+			d[id].ajuste = pecas[id].ajuste
 	return d
 
 
@@ -102,6 +111,14 @@ func adicionar(tipo: String, pos := Vector2.INF) -> void:
 		pos = _lugar_livre()
 	var id := _criar(tipo, _limitar(pos), false)
 	selecionar(id)
+	mudou.emit()
+
+
+## opcao: posição em "opcoes" do ajuste da peça, no catálogo
+func ajustar(id: int, opcao: int) -> void:
+	if travado or pecas[id].ajuste == opcao:
+		return
+	pecas[id].ajuste = opcao
 	mudou.emit()
 
 
@@ -138,21 +155,42 @@ func ligar(de: int, para: int) -> void:
 	var motivo := Catalogo.motivo_recusa(tipo_de, tipo_para)
 	if motivo == "" and _alcanca(para, de):
 		motivo = "Assim o pedido andaria em círculos e nunca chegaria ao fim."
+	var depois := pecas.duplicate()
+	depois[de] = {"tipo": tipo_de, "saidas": _saidas_com(de, para)}
+	if motivo == "" and _banco_exposto(depois):
+		motivo = Catalogo.BANCO_EXPOSTO
 	if motivo != "":
 		avisou.emit(motivo)
 		return
-	var saidas: Array = pecas[de].saidas
-	if not Catalogo.TIPOS[tipo_de].muitas_saidas:
-		if not saidas.is_empty():
-			avisou.emit("Daqui só sai um fio, então o novo substituiu o antigo.")
-		saidas.clear()
-	elif tipo_de == Catalogo.SERVIDOR:
-		for outro in saidas.duplicate(): # um cache e um banco por servidor
-			if pecas[outro].tipo == tipo_para:
-				saidas.erase(outro)
-	saidas.append(para)
+	if not Catalogo.TIPOS[tipo_de].muitas_saidas and not pecas[de].saidas.is_empty():
+		avisou.emit("Daqui só sai um fio, então o novo substituiu o antigo.")
+	pecas[de].saidas = depois[de].saidas
 	fio_selecionado = []
 	mudou.emit()
+
+
+## As saídas da peça "de" depois de ligar "para", sem os fios que o novo substitui.
+func _saidas_com(de: int, para: int) -> Array:
+	var saidas: Array = pecas[de].saidas.duplicate()
+	if not Catalogo.TIPOS[pecas[de].tipo].muitas_saidas:
+		saidas.clear()
+	elif pecas[de].tipo == Catalogo.SERVIDOR: # um cache, um banco e um caminho de pagamento por servidor
+		var papel := Catalogo.papel(pecas[para].tipo)
+		saidas = saidas.filter(func(s: int) -> bool: return Catalogo.papel(pecas[s].tipo) != papel)
+	saidas.append(para)
+	return saidas
+
+
+## Algum pedido chega ao banco sem passar por um servidor?
+static func _banco_exposto(montadas: Dictionary) -> bool:
+	var na_porta := montadas.keys().filter(func(id: int) -> bool: return montadas[id].tipo == Catalogo.CLIENTES)
+	while not na_porta.is_empty():
+		var peca: Dictionary = montadas[na_porta.pop_back()]
+		if peca.tipo == Catalogo.BANCO:
+			return true
+		if peca.tipo != Catalogo.SERVIDOR:
+			na_porta.append_array(peca.saidas)
+	return false
 
 
 ## Espaço que uma peça ocupa.
@@ -268,7 +306,10 @@ func _limpar() -> void:
 
 
 ## Uma versão nova do jogo pode mudar as peças da fase. Aí a montagem antiga não vale mais.
+## O arquivo também pode estar estragado.
 func _serve(guardada: Dictionary) -> bool:
+	if not guardada.keys().all(func(id: Variant) -> bool: return id is int and _peca_inteira(guardada[id])):
+		return false
 	var fixas := {}
 	var permitidas := fase.paleta.duplicate()
 	for i in fase.inicio.size():
@@ -281,13 +322,41 @@ func _serve(guardada: Dictionary) -> bool:
 		var peca: Dictionary = guardada[id]
 		if peca.fixa and fixas.get(id) != peca.tipo or not peca.fixa and peca.tipo not in permitidas:
 			return false
-	return guardada.has_all(fixas.keys())
+	return guardada.has_all(fixas.keys()) and _fios_validos(guardada) and not _banco_exposto(guardada)
+
+
+## A peça guardada tem tudo que uma peça precisa ter?
+static func _peca_inteira(peca: Variant) -> bool:
+	if not peca is Dictionary or not peca.has_all(["tipo", "pos", "saidas", "fixa"]):
+		return false
+	if peca.tipo not in Catalogo.TIPOS or not peca.pos is Vector2 or not peca.saidas is Array or not peca.fixa is bool:
+		return false
+	var opcoes: Array = Catalogo.TIPOS[peca.tipo].get("ajuste", {}).get("opcoes", [])
+	return peca.pos.is_finite() and (opcoes.is_empty() or peca.get("ajuste") in range(opcoes.size()))
+
+
+## Todo fio leva a uma peça que existe e pode recebê-lo, sem formar um círculo?
+static func _fios_validos(montadas: Dictionary) -> bool:
+	for peca: Dictionary in montadas.values():
+		for para: Variant in peca.saidas:
+			if not montadas.has(para) or montadas[para].tipo not in Catalogo.TIPOS[peca.tipo].liga_em:
+				return false
+	var restam := montadas.keys()
+	while true: # tira quem não leva a mais ninguém; o que nunca sai está em um círculo
+		var seguem := restam.filter(func(id: int) -> bool:
+			return montadas[id].saidas.any(func(s: int) -> bool: return s in restam))
+		if seguem.size() == restam.size():
+			break
+		restam = seguem
+	return restam.is_empty()
 
 
 func _criar(tipo: String, pos: Vector2, fixa: bool) -> int:
 	var id := _proximo_id
 	_proximo_id += 1
 	pecas[id] = {"tipo": tipo, "pos": pos, "saidas": [], "fixa": fixa}
+	if Catalogo.TIPOS[tipo].has("ajuste"):
+		pecas[id].ajuste = 0
 	return id
 
 
@@ -300,6 +369,16 @@ func _alcanca(de: int, alvo: int) -> bool:
 func _limitar(pos: Vector2) -> Vector2:
 	var margem := TAM / 2 + Vector2(14, 26)
 	return pos.clamp(margem, (size - margem).max(margem))
+
+
+## Quando a janela encolhe e alguma peça ficaria fora do quadro, todas se aproximam na
+## mesma proporção, para nenhuma cobrir a outra.
+func _trazer_de_volta(antes: Vector2) -> void:
+	var cabe := func(p: Dictionary) -> bool: return p.pos == _limitar(p.pos)
+	if pecas.values().all(cabe):
+		return
+	for p: Dictionary in pecas.values():
+		p.pos = _limitar(p.pos * size / antes)
 
 
 func _lugar_livre() -> Vector2:
@@ -318,10 +397,9 @@ func _draw() -> void:
 	Figuras.quadriculado(self)
 	for de: int in pecas:
 		for para: int in pecas[de].saidas:
-			var marcado := fio_selecionado == [de, para]
-			draw_polyline(_curva(porta_saida(de), porta_entrada(para)),
-					Estilo.DESTAQUE if marcado else Estilo.fio, 5.0 if marcado else 3.0, true)
+			_desenhar_fio(de, para)
 	if simulacao:
+		_desenhar_testes()
 		_desenhar_pedidos()
 	for id: int in pecas:
 		_desenhar_peca(id)
@@ -333,6 +411,17 @@ func _draw() -> void:
 		var lugar := area(_limitar(mouse))
 		draw_rect(lugar, Color(cor, 0.35))
 		draw_rect(lugar, cor, false, 3)
+
+
+## Tracejado é o fio que o balanceador deixou de usar, porque o vigia avisou da queda.
+func _desenhar_fio(de: int, para: int) -> void:
+	var pontos := _curva(porta_saida(de), porta_entrada(para))
+	if fio_selecionado == [de, para]:
+		draw_polyline(pontos, Estilo.DESTAQUE, 5.0, true)
+	elif simulacao and simulacao.nos[de].fora.has(para):
+		Figuras.tracejado(self, pontos, Estilo.fio, Estilo.LARGURA_FIO)
+	else:
+		draw_polyline(pontos, Estilo.fio, Estilo.LARGURA_FIO, true)
 
 
 func _curva(a: Vector2, b: Vector2) -> PackedVector2Array:
@@ -359,29 +448,36 @@ func _desenhar_pedidos() -> void:
 		if not indo:
 			k = 1.0 - k
 		var pos := _ponto_da_curva(a, b, k) + Vector2(0, -7 if indo else 7)
-		_desenhar_pedido(pos, p.escrita, indo)
+		Figuras.pedido(self, pos, _forma(p), indo)
+		if p.falhou:
+			Figuras.xis(self, pos)
 
 
-## Escritas são quadradas, para não depender só da cor.
-func _desenhar_pedido(pos: Vector2, escrita: bool, indo: bool) -> void:
-	var cor := Estilo.ESCRITA if escrita else Estilo.LEITURA
-	var miolo := cor if indo else Estilo.PAPEL
-	if escrita:
-		var quadrado := Rect2(pos - Vector2(6, 6), Vector2(12, 12))
-		draw_rect(quadrado, miolo)
-		draw_rect(quadrado, cor, false, 2.5)
-	else:
-		draw_circle(pos, 6.5, miolo)
-		draw_arc(pos, 6.5, 0, TAU, 20, cor, 2.5, true)
+func _forma(p: Simulacao.Pedido) -> Figuras.Forma:
+	if p.robo:
+		return Figuras.Forma.ROBO
+	return Figuras.Forma.ESCRITA if p.escrita else Figuras.Forma.LEITURA
+
+
+## O teste do vigia vai e volta entre o balanceador e cada servidor. De quem caiu, não volta.
+func _desenhar_testes() -> void:
+	for de: int in pecas:
+		if pecas[de].tipo != Catalogo.BALANCEADOR or not simulacao.vigia_testando(de):
+			continue
+		var k := float(simulacao.agora % Catalogo.INTERVALO_VIGIA) / Simulacao.FIO
+		for para: int in pecas[de].saidas:
+			if k < 1.0 or not simulacao.nos[para].caido:
+				Figuras.teste(self, _ponto_da_curva(porta_saida(de), porta_entrada(para), pingpong(k, 1.0)), k < 1.0)
 
 
 func _desenhar_peca(id: int) -> void:
 	var peca: Dictionary = pecas[id]
 	var dados: Dictionary = Catalogo.TIPOS[peca.tipo]
 	var r := area(peca.pos)
+	var caido: bool = simulacao != null and simulacao.nos[id].caido
 	var caixa := StyleBoxFlat.new()
-	caixa.bg_color = dados.cor
-	caixa.set_corner_radius_all(10)
+	caixa.bg_color = Estilo.SUAVE if caido else dados.cor
+	caixa.set_corner_radius_all(Estilo.RAIO_PECA)
 	caixa.set_border_width_all(4 if id == selecionado else 0)
 	caixa.border_color = Estilo.TINTA
 	if _falhas.has(id):
@@ -389,14 +485,38 @@ func _desenhar_peca(id: int) -> void:
 	draw_style_box(caixa, r)
 	Icones.desenhar(self, peca.tipo, Vector2(peca.pos.x, r.position.y + 30))
 	var nome := Catalogo.nome(peca.tipo)
-	_escrever(Estilo.NEGRITO, nome, Vector2(peca.pos.x, r.position.y + 70), tamanho_nome(nome), Color.WHITE)
-	if Catalogo.mostra_vagas(peca.tipo):
+	_escrever(Estilo.NEGRITO, nome, Vector2(peca.pos.x, r.position.y + 70), tamanho_nome(nome), Estilo.SOBRE_COR)
+	if Catalogo.mostra_vagas(peca.tipo) and not caido:
 		_desenhar_vagas(id, dados, r)
-	elif peca.tipo == Catalogo.CACHE and simulacao:
-		var no: Simulacao.No = simulacao.nos[id]
-		var texto := tr("vazio") if no.consultas == 0 else tr("%d%% já anotado") % (100 * no.acertos / no.consultas)
-		_escrever(Estilo.NORMAL, texto, Vector2(peca.pos.x, r.end.y - 14), 14, Color.WHITE)
+	else:
+		_escrever(Estilo.NORMAL, _situacao(id), Vector2(peca.pos.x, r.end.y - 14), Estilo.Tamanho.LEGENDA, Estilo.SOBRE_COR)
 	_desenhar_portas(id)
+
+
+## O que a peça está fazendo, em poucas palavras, ou "".
+func _situacao(id: int) -> String:
+	var tipo: String = pecas[id].tipo
+	if tipo == Catalogo.REPETIDOR:
+		return tr("sem pausa") if pecas[id].ajuste == Catalogo.SEM_PAUSA else tr("com pausa")
+	if simulacao == null:
+		return ""
+	var no: Simulacao.No = simulacao.nos[id]
+	match tipo:
+		Catalogo.SERVIDOR:
+			return tr("fora do ar")
+		Catalogo.CACHE:
+			return tr("vazio") if no.consultas == 0 else tr("%d%% já anotado") % (100 * no.acertos / no.consultas)
+		Catalogo.PAGAMENTO:
+			if simulacao.pagamento_fora():
+				return tr("fora do ar")
+			return tr("muito lento") if simulacao.pagamento_lento() else tr("funcionando")
+		Catalogo.DISJUNTOR:
+			if no.testando:
+				return tr("testando")
+			return tr("aberto") if no.aberto else tr("fechado")
+		Catalogo.LIMITADOR:
+			return tr("%d barrados") % no.barrados
+	return ""
 
 
 func _desenhar_portas(id: int) -> void:
@@ -411,20 +531,24 @@ func _desenhar_portas(id: int) -> void:
 		draw_circle(porta_saida(id), RAIO_PORTA + (3 if crescer else 0), Estilo.DESTAQUE if solto else Estilo.TINTA)
 
 
-## Quadradinhos cheios são pedidos em atendimento. Embaixo, a fila de espera.
+## Quadradinho cheio é pedido em atendimento, e vazado é vaga presa à espera do pagamento.
+## Embaixo, a fila.
 func _desenhar_vagas(id: int, dados: Dictionary, r: Rect2) -> void:
 	var no: Simulacao.No = simulacao.nos[id] if simulacao else null
 	var largura: float = dados.vagas * 15.0 - 4.0
 	for i: int in dados.vagas:
 		var v := Rect2(r.position.x + (TAM.x - largura) / 2 + i * 15, r.end.y - 24, 11, 11)
-		draw_rect(v, Color.WHITE if no and i < no.atendendo else Color(0, 0, 0, 0.28))
+		var trabalhando := no != null and i < no.atendendo - no.esperando
+		draw_rect(v, Estilo.SOBRE_COR if trabalhando else Estilo.VAGA_LIVRE)
+		if no and not trabalhando and i < no.atendendo:
+			draw_rect(v.grow(-1), Estilo.SOBRE_COR, false, 2)
 	if no and not no.fila.is_empty():
 		var cor := Estilo.ERRO if no.fila.size() >= dados.fila * 0.8 else Estilo.TINTA
 		var medida := Rect2(r.position.x, r.end.y + 6, TAM.x, 9)
-		draw_rect(medida, Estilo.LINHA.darkened(0.12))
+		draw_rect(medida, Estilo.trilho)
 		medida.size.x *= float(no.fila.size()) / dados.fila
 		draw_rect(medida, cor)
-		_escrever(Estilo.NORMAL, tr("fila: %d de %d") % [no.fila.size(), dados.fila], Vector2(r.get_center().x, r.end.y + 32), 14, cor)
+		_escrever(Estilo.NORMAL, tr("fila: %d de %d") % [no.fila.size(), dados.fila], Vector2(r.get_center().x, r.end.y + 32), Estilo.Tamanho.LEGENDA, cor)
 
 
 ## Texto centralizado na largura de uma peça.

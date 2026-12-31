@@ -1,0 +1,23 @@
+#!/bin/sh
+# Exige o padrão Conventional Commits na primeira linha da mensagem.
+# Passam as mensagens que o próprio Git escreve: merge, revert e fixup/squash/amend.
+
+tipos='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'
+
+git rev-parse --quiet --verify MERGE_HEAD >/dev/null && exit 0
+
+# As linhas com # são os comentários que o Git põe no editor.
+titulo=$(grep -v '^#' "$1" | grep -m 1 '[^[:space:]]')
+
+printf '%s\n' "$titulo" | grep -Eq "^($tipos)(\([^()]+\))?!?: [^[:space:]]" && exit 0
+printf '%s\n' "$titulo" | grep -Eq '^(Revert "|(fixup|squash|amend)! )' && exit 0
+
+cat >&2 <<FIM
+Commit barrado: a mensagem não segue o padrão Conventional Commits.
+
+    Recebido: $titulo
+    Esperado: tipo: descrição   ou   tipo(escopo): descrição
+    Tipos:    $(echo "$tipos" | sed 's/|/, /g')
+    Exemplo:  feat: save automático do progresso
+FIM
+exit 1

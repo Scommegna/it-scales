@@ -2,8 +2,6 @@ class_name Tela
 extends Control
 ## Base das telas do jogo: tema e peças de interface que todas usam.
 
-const MARGEM := 20
-
 var _frases: Array[Callable] = [] ## reescrevem os textos montados com _compor()
 
 
@@ -28,7 +26,7 @@ func _criar_base() -> MarginContainer:
 	var margem := MarginContainer.new()
 	margem.set_anchors_preset(PRESET_FULL_RECT)
 	for lado: String in ["left", "right", "top", "bottom"]:
-		margem.add_theme_constant_override("margin_" + lado, MARGEM)
+		margem.add_theme_constant_override("margin_" + lado, Estilo.MARGEM)
 	add_child(margem)
 	return margem
 
@@ -124,14 +122,14 @@ func _opcoes(textos: Array, escolhida: int, acao: Callable, pai: Node) -> Array[
 
 func _pintar_botao(b: Button, cor: Color) -> void:
 	b.add_theme_stylebox_override("normal", _caixa_botao(cor))
-	b.add_theme_stylebox_override("hover", _caixa_botao(cor.lightened(0.12)))
-	b.add_theme_stylebox_override("pressed", _caixa_botao(cor.darkened(0.15)))
+	b.add_theme_stylebox_override("hover", _caixa_botao(Estilo.cor_sobre(cor)))
+	b.add_theme_stylebox_override("pressed", _caixa_botao(Estilo.cor_apertada(cor)))
 	for nome: String in ["font_color", "font_hover_color", "font_pressed_color"]:
-		b.add_theme_color_override(nome, Color.WHITE)
+		b.add_theme_color_override(nome, Estilo.SOBRE_COR)
 
 
 func _caixa_botao(cor: Color) -> StyleBoxFlat:
-	return _caixa(cor, 8, Vector2(12, 6))
+	return _caixa(cor, Estilo.RAIO_BOTAO, Vector2(12, 6))
 
 
 ## margem: x para os lados, y para cima e para baixo
@@ -149,12 +147,12 @@ func _caixa(cor: Color, raio: int, margem: Vector2) -> StyleBoxFlat:
 func _criar_tema() -> Theme:
 	var t := Theme.new()
 	t.default_font = Estilo.NORMAL
-	t.default_font_size = 16
-	t.set_stylebox("normal", "Button", _caixa_botao(Color("e2dac6")))
-	t.set_stylebox("hover", "Button", _caixa_botao(Color("d6ccb3")))
-	t.set_stylebox("pressed", "Button", _caixa_botao(Color("bfb498")))
-	t.set_stylebox("disabled", "Button", _caixa_botao(Color("ebe5d6")))
+	t.default_font_size = Estilo.Tamanho.TEXTO
+	t.set_stylebox("normal", "Button", _caixa_botao(Estilo.BOTAO))
+	t.set_stylebox("hover", "Button", _caixa_botao(Estilo.BOTAO_SOBRE))
+	t.set_stylebox("pressed", "Button", _caixa_botao(Estilo.BOTAO_APERTADO))
+	t.set_stylebox("disabled", "Button", _caixa_botao(Estilo.BOTAO_DESLIGADO))
 	for nome: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		t.set_color(nome, "Button", Estilo.TINTA)
-	t.set_color("font_disabled_color", "Button", Color("a39c8a"))
+	t.set_color("font_disabled_color", "Button", Estilo.TEXTO_DESLIGADO)
 	return t

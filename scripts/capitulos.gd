@@ -24,7 +24,17 @@ const LISTA := [
 	{
 		"nome": "Continuar no ar", "conceito": "Tolerância a falhas", "figura": "hexagono",
 		"simples": "Computadores quebram, e quase sempre na pior hora. A loja precisa seguir aberta mesmo assim.",
-		"fases": [],
+		"fases": [
+			"res://scripts/fases/fase_2_1.gd",
+			"res://scripts/fases/fase_2_2.gd",
+			"res://scripts/fases/fase_2_3.gd",
+			"res://scripts/fases/fase_2_4.gd",
+			"res://scripts/fases/fase_2_5.gd",
+			"res://scripts/fases/fase_2_6.gd",
+			"res://scripts/fases/fase_2_7.gd",
+			"res://scripts/fases/fase_2_8.gd",
+			"res://scripts/fases/fase_2_9.gd",
+		],
 	},
 	{
 		"nome": "Deixar para depois", "conceito": "Processamento assíncrono", "figura": "paralelogramo",

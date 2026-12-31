@@ -24,7 +24,8 @@ static func guardar_montagem(fase: String, montagem: Dictionary) -> void:
 
 ## Vazia quando a pessoa ainda não mexeu na fase.
 static func montagem_da(fase: String) -> Dictionary:
-	return _ler().get_value(fase, MONTAGEM, {})
+	var guardada: Variant = _ler().get_value(fase, MONTAGEM, {})
+	return guardada if guardada is Dictionary else {} # o arquivo pode ter sido editado à mão
 
 
 static func esquecer_montagem(fase: String) -> void:

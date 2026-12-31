@@ -65,6 +65,16 @@ func teste_apagar_um_fio_tambem_e_guardado() -> void:
 	igual(quadro.pecas[1].saidas, [], "fio apagado antes de fechar")
 
 
+func teste_o_ajuste_de_uma_peca_tambem_e_guardado() -> void:
+	await limpar()
+	arquivo = "res://scripts/fases/fase_2_8.gd"
+	await preparar()
+	igual(quadro.pecas[4].ajuste, Catalogo.SEM_PAUSA, "ajuste ao abrir a fase")
+	quadro.ajustar(4, COM_PAUSA)
+	await reabrir()
+	igual(quadro.pecas[4].ajuste, COM_PAUSA, "ajuste ao reabrir")
+
+
 func teste_montagem_de_uma_fase_que_mudou_e_ignorada() -> void:
 	var inicial := quadro.desenho()
 	var sem_peca_da_fase := quadro.montagem()
@@ -73,7 +83,43 @@ func teste_montagem_de_uma_fase_que_mudou_e_ignorada() -> void:
 	com_outra_peca_fixa[0].tipo = B
 	var fora_da_paleta := quadro.montagem()
 	fora_da_paleta[9] = {"tipo": "peca_antiga", "pos": Vector2(0.5, 0.5), "saidas": [], "fixa": false}
-	for antiga: Dictionary in [sem_peca_da_fase, com_outra_peca_fixa, fora_da_paleta]:
+	var sem_servidor_no_caminho := quadro.montagem()
+	sem_servidor_no_caminho[0].saidas = [9]
+	sem_servidor_no_caminho[9] = {"tipo": K, "pos": Vector2(0.5, 0.2), "saidas": [2], "fixa": false}
+	for antiga: Dictionary in [sem_peca_da_fase, com_outra_peca_fixa, fora_da_paleta, sem_servidor_no_caminho]:
 		Progresso.guardar_montagem(FINAL, antiga)
 		await reabrir()
 		igual(quadro.desenho(), inicial, "a fase deveria começar do zero")
+
+
+func teste_save_estragado_nao_quebra_a_fase() -> void:
+	var inicial := quadro.desenho()
+	var estragadas: Array = ["texto", {"x": 1}, {0: 1}]
+	var mudancas := [
+		func(m: Dictionary) -> void: m[0].erase("fixa"),
+		func(m: Dictionary) -> void: m[0].pos = Vector2(NAN, 0),
+		func(m: Dictionary) -> void: m[0].saidas = [77],
+		func(m: Dictionary) -> void: m[2].saidas = [1],
+		func(m: Dictionary) -> void: # dois componentes que mandam um para o outro
+			m[1].saidas = [9]
+			m[9] = {"tipo": K, "pos": Vector2(0.5, 0.2), "saidas": [1], "fixa": false},
+	]
+	for mudar: Callable in mudancas:
+		var montagem := quadro.montagem()
+		mudar.call(montagem)
+		estragadas.append(montagem)
+	for estragada: Variant in estragadas:
+		Progresso._guardar(FINAL, Progresso.MONTAGEM, estragada)
+		await reabrir()
+		igual(quadro.desenho(), inicial, "a fase deveria começar do zero com %s" % [estragada])
+
+
+func teste_save_sem_o_ajuste_da_peca_comeca_do_zero() -> void:
+	await limpar()
+	arquivo = "res://scripts/fases/fase_2_8.gd"
+	await preparar()
+	var montagem := quadro.montagem()
+	montagem[4].erase("ajuste")
+	Progresso.guardar_montagem(arquivo, montagem)
+	await reabrir()
+	conferir(quadro.pecas[4].has("ajuste"), "o repetidor sempre tem ajuste")

@@ -144,3 +144,76 @@ func teste_sair_da_tela_cancela_a_peca_da_paleta() -> void:
 	jogo.show()
 	await quadros()
 	igual(quadro.fantasma, "", "peça presa ao mouse")
+
+
+## Peças do capítulo 2 em uma fase que tem todas: 0 clientes, 1 servidor, 2 pagamento, 3 banco.
+func abrir_sabado_de_azar() -> void:
+	await limpar()
+	arquivo = "res://scripts/fases/fase_2_9.gd"
+	await preparar()
+
+
+func teste_servidor_tem_um_caminho_so_ate_o_pagamento() -> void:
+	await abrir_sabado_de_azar()
+	montar([D, R], [[1, 3], [1, 2], [1, 4]])
+	igual(quadro.pecas[1].saidas, [3, 4], "o disjuntor toma o lugar do pagamento, e o banco fica")
+	quadro.ligar(1, 5)
+	igual(quadro.pecas[1].saidas, [3, 5], "o repetidor toma o lugar do disjuntor")
+
+
+func teste_ligacoes_das_pecas_de_defesa() -> void:
+	for caso: Array in [[V, L], [T, L], [T, S], [T, K], [C, T], [S, P], [S, R], [S, D], [R, D], [D, R], [R, P], [D, P]]:
+		igual(Catalogo.motivo_recusa(caso[0], caso[1]), "", "%s até %s" % caso)
+	for caso: Array in [[L, V], [V, S], [P, S], [C, P], [L, D], [L, T], [K, P], [C, V], [R, B]]:
+		conferir(Catalogo.motivo_recusa(caso[0], caso[1]) != "", "%s até %s deveria ser recusado" % caso)
+
+
+func teste_ajuste_muda_na_ficha_e_vai_para_a_simulacao() -> void:
+	await abrir_sabado_de_azar()
+	montar([R], [])
+	await quadros()
+	igual(quadro.desenho()[4].ajuste, Catalogo.SEM_PAUSA, "ajuste de uma peça nova")
+	for b: Button in jogo._ficha.find_children("*", "Button", true, false):
+		if b.text == "Crescente":
+			await clicar(meio(b))
+	igual(quadro.desenho()[4].ajuste, COM_PAUSA, "ajuste escolhido")
+	conferir(not quadro.desenho()[1].has("ajuste"), "o servidor não tem ajuste")
+	jogo._alternar()
+	quadro.ajustar(4, Catalogo.SEM_PAUSA)
+	igual(quadro.pecas[4].ajuste, COM_PAUSA, "rodando, o ajuste não muda")
+
+
+func teste_nenhum_pedido_chega_ao_banco_sem_servidor() -> void:
+	montar([Catalogo.CACHE, Catalogo.BALANCEADOR], [[0, 3], [3, 2]])
+	igual(quadro.pecas[3].saidas, [], "o cache da frente não pode ir direto ao banco")
+	igual(jogo._aviso.text, Catalogo.BANCO_EXPOSTO, "aviso")
+	montar([], [[0, 4], [4, 1], [1, 3], [3, 2], [4, 3]])
+	igual(quadro.pecas[3].saidas, [2], "atrás do servidor, o cache chega ao banco")
+	igual(quadro.pecas[4].saidas, [1], "o balanceador não pode usar esse cache para pular o servidor")
+
+
+## O fio novo toma o lugar do antigo, então só vale o caminho que sobra.
+func teste_trocar_o_fio_dos_clientes_conta_so_o_novo() -> void:
+	montar([Catalogo.CACHE], [[0, 1], [1, 3], [3, 2], [0, 3]])
+	igual(quadro.pecas[0].saidas, [1], "o fio recusado não apaga o que já existia")
+
+
+func teste_a_janela_menor_nao_deixa_peca_fora_do_quadro() -> void:
+	arvore.root.size = Vector2i(900, 1000)
+	await quadros(3)
+	montar([Catalogo.SERVIDOR, Catalogo.SERVIDOR], [])
+	quadro.pecas[3].pos = quadro.size - Vector2(80, 100)
+	quadro.pecas[4].pos = quadro.size - Vector2(80, 500)
+	await quadros(3)
+	arvore.root.size = TELA
+	await quadros(3)
+	for id: int in quadro.pecas:
+		conferir(Rect2(Vector2.ZERO, quadro.size).encloses(Quadro.area(quadro.pecas[id].pos)), "peça %d fora do quadro" % id)
+	conferir(not Quadro.area(quadro.pecas[3].pos).intersects(Quadro.area(quadro.pecas[4].pos)), "uma peça não pode cobrir a outra")
+
+
+func teste_a_janela_maior_nao_mexe_nas_pecas() -> void:
+	var antes: Vector2 = quadro.pecas[1].pos
+	arvore.root.size = Vector2i(900, 1000)
+	await quadros(3)
+	igual(quadro.pecas[1].pos, antes, "lugar da peça")

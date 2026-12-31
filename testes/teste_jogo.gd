@@ -120,3 +120,32 @@ func teste_aviso_repetido_fica_na_tela_o_tempo_todo() -> void:
 	await arvore.create_timer(3.0).timeout
 	conferir(not jogo._aviso.visible, "o aviso deveria sumir depois")
 	Engine.time_scale = 1.0
+
+
+## Quem clica duas vezes para abrir a fase pode acertar o botão antes de as peças entrarem.
+func teste_rodar_antes_de_as_pecas_entrarem_nao_quebra() -> void:
+	await limpar()
+	criar_fase()
+	await quadros(1)
+	var pos := meio(jogo._rodar)
+	for apertar: bool in [true, false]:
+		arvore.root.push_input(Eventos.clique(pos, apertar), true)
+	await quadros(5)
+	conferir(not jogo._rodando, "sem peças, não há o que rodar")
+	await clicar(meio(jogo._rodar))
+	conferir(jogo._rodando, "depois, o botão funciona")
+
+
+## Em um computador lento, dá para apertar Esc antes de as peças entrarem.
+func teste_sair_logo_ao_abrir_nao_amontoa_as_pecas() -> void:
+	await limpar()
+	criar_fase()
+	jogo.hide()
+	await quadros(5)
+	jogo.show()
+	await quadros(5)
+	quadro = jogo._quadro
+	for i: int in quadro.pecas:
+		var certo: Vector2 = jogo._fase.inicio[i].pos * quadro.size
+		conferir(quadro.pecas[i].pos.distance_to(certo) < 1, "lugar da peça %d: %s" % [i, quadro.pecas[i].pos])
+	igual(quadro.pecas.size(), 3, "peças")

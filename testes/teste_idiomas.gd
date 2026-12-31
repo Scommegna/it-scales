@@ -22,6 +22,7 @@ func textos_do_codigo() -> Array[String]:
 			if nome.ends_with(".gd"):
 				var codigo := FileAccess.get_file_as_string(pasta + nome)
 				codigo = RegEx.create_from_string("(?m)(^|\\s)##?\\s.*$").sub(codigo, "", true)
+				codigo = RegEx.create_from_string("push_error\\(.*").sub(codigo, "", true) # só quem desenvolve lê
 				for texto: String in achar("\"((?:[^\"\\\\\\n]|\\\\.)*)\"", codigo):
 					if e_texto(texto, codigo) and texto not in achados:
 						achados.append(texto)
@@ -132,12 +133,26 @@ func teste_textos_desenhados_cabem_na_peca() -> void:
 			cabe(Estilo.NEGRITO, nome, Quadro.tamanho_nome(nome), Quadro.TAM.x - 2 * Quadro.RAIO_PORTA)
 			conferir(Quadro.tamanho_nome(nome) >= 13, "“%s” ficaria pequeno demais" % nome)
 			conferir(idioma.codigo != "pt" or Quadro.tamanho_nome(nome) == Quadro.TAMANHO_NOME, "“%s” não deveria encolher" % nome)
-		cabe(Estilo.NORMAL, Idiomas.traduzir("vazio"), 14, Quadro.TAM.x)
+		for situacao: String in ["vazio", "sem pausa", "com pausa", "fora do ar", "muito lento", "funcionando", "testando", "aberto", "fechado"]:
+			cabe(Estilo.NORMAL, Idiomas.traduzir(situacao), 14, Quadro.TAM.x)
+		cabe(Estilo.NORMAL, Idiomas.traduzir("%d barrados") % 999, 14, Quadro.TAM.x)
 		cabe(Estilo.NORMAL, Idiomas.traduzir("%d%% já anotado") % 100, 14, Quadro.TAM.x)
 		cabe(Estilo.NORMAL, Idiomas.traduzir("fila: %d de %d") % [18, 18], 14, Quadro.TAM.x)
 		for c: Dictionary in Capitulos.LISTA:
 			cabe(Estilo.NEGRITO, Idiomas.traduzir(c.nome), 18, QuadroCapitulos.LARGURA_NOME)
 			cabe(Estilo.NORMAL, Idiomas.traduzir(c.conceito), 15, QuadroCapitulos.LARGURA_NOME)
+
+
+## Em cima ficam os robôs e o pico. Embaixo, a taxa do começo e o aviso de falha.
+func teste_textos_do_grafico_nao_se_encostam() -> void:
+	const FOLGA := 10.0
+	var largura := func(texto: String) -> float:
+		return Estilo.NORMAL.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.Tamanho.GRAFICO).x
+	for idioma: Dictionary in Idiomas.LISTA:
+		Idiomas.escolher(idioma.codigo)
+		for par: Array in [["tracejado: robôs", "pico: %d por segundo"], ["%d por segundo", "faixa: algo falha"]]:
+			var juntos := par.map(func(t: String) -> float: return largura.call(Idiomas.traduzir(t).replace("%d", "999")))
+			conferir(juntos[0] + juntos[1] + FOLGA <= jogo._grafico.size.x, "%s: “%s” encosta em “%s”" % ([idioma.codigo] + par))
 
 
 func cabe(fonte: Font, texto: String, tamanho: int, largura: float) -> void:
@@ -147,7 +162,7 @@ func cabe(fonte: Font, texto: String, tamanho: int, largura: float) -> void:
 func teste_resultado_cabe_na_tela_em_todo_idioma() -> void:
 	for idioma: Dictionary in Idiomas.LISTA:
 		Idiomas.escolher(idioma.codigo)
-		for arquivo_fase: String in Capitulos.LISTA[0].fases:
+		for arquivo_fase: String in Capitulos.LISTA[0].fases + Capitulos.LISTA[1].fases:
 			await limpar()
 			arquivo = arquivo_fase
 			await preparar()

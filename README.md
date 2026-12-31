@@ -12,7 +12,7 @@ You don't need to know how to program. Each component is explained in plain lang
 
 ## How it plays
 
-1. **Read the situation.** Each level has a story, the expected traffic and three goals: errors, response time and monthly cost.
+1. **Read the situation.** Each level has a story, the expected traffic and its goals, such as errors, response time and monthly cost.
 2. **Build the system.** Add components to the board and connect them with wires.
 3. **Run the simulation.** Watch each request travel along the wires, and see where they pile up.
 4. **Adjust and try again.** When something fails, the game explains what happened and leaves the solution to you.
@@ -38,11 +38,14 @@ You don't need to know how to program. Each component is explained in plain lang
 
 ## What's in the game
 
-The game is in development. **Chapter 1, about scalability, is complete, with ten levels.** It introduces the server, the database, the load balancer and the cache one at a time, and ends with a level that calls for everything you learned.
+The game is in development. Two chapters are complete, and each one ends with a level that calls for everything you learned in it:
 
-The chapter map also shows eight chapters marked "Under construction". They are the current plan and can still change: fault tolerance, asynchronous processing, latency, replication, partitioning, consistency, events and trade-offs.
+- **Chapter 1, scalability, with ten levels.** It introduces the server, the database, the load balancer and the cache, one at a time.
+- **Chapter 2, fault tolerance, with nine levels.** Servers shut down, the card company stumbles and bots show up at the door. It introduces the health check, retries, the circuit breaker and the rate limiter.
 
-![Chapter map, with chapter 1 available and the other eight marked as under construction](imagens/capitulos_en.png)
+The chapter map also shows seven chapters marked "Under construction". They are the current plan and can still change: asynchronous processing, latency, replication, partitioning, consistency, events and trade-offs.
+
+![Chapter map, with chapters 1 and 2 available and the other seven marked as under construction](imagens/capitulos_en.png)
 
 The game is available in English, Brazilian Portuguese and Spanish. You can switch languages in the main menu.
 
@@ -50,7 +53,19 @@ Your progress is saved automatically: completed levels get a check mark, and eac
 
 ## Running the game
 
-There is no ready-made download yet, so you run the game from the source code with [Godot 4.8](https://godotengine.org/download) (the standard version, without .NET).
+### Download
+
+| System | File | How to open it |
+| --- | --- | --- |
+| Windows | [It-Scales-Windows.exe](https://github.com/Scommegna/it-scales/releases/latest/download/It-Scales-Windows.exe) | Open the file. If "Windows protected your PC" shows up, click **More info** and then **Run anyway**. |
+| Mac | [It-Scales-macOS.zip](https://github.com/Scommegna/it-scales/releases/latest/download/It-Scales-macOS.zip) | Unzip it and open the app. macOS blocks it the first time: go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. |
+| Linux | [It-Scales-Linux.AppImage](https://github.com/Scommegna/it-scales/releases/latest/download/It-Scales-Linux.AppImage) | Allow it to run as a program in the file's properties and open it. |
+
+The Windows and Linux files are for 64-bit Intel and AMD processors. The Mac one also works on Apple Silicon. The warnings appear because the game has no paid signing certificate, so only download it from the [releases page](https://github.com/Scommegna/it-scales/releases), which also has the earlier versions.
+
+### From the source code
+
+You need [Godot 4.8](https://godotengine.org/download) (the standard version, without .NET).
 
 1. Get a copy of this repository.
 2. Open Godot, click **Import** and choose the `project.godot` file.
@@ -87,17 +102,19 @@ And the linter with (Python 3.11 or newer):
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-lint.txt
-.venv/bin/gdlint scripts testes
+.venv/bin/gdlint scripts testes guia publicacao
 ```
 
-Both also run on GitHub Actions for every pull request to `main`.
+Both also run on GitHub Actions for every pull request to `main`. Each merge into `main` that passes them publishes a new version for the three systems.
 
-[AGENTS.md](AGENTS.md), in Portuguese, has the full file guide, the design decisions and the code conventions. Read it before changing the game.
+[AGENTS.md](AGENTS.md), in Portuguese, has the full file guide, the design decisions and the code conventions. Read it before changing the game. The [visual guide](GUIA-VISUAL.md), also in Portuguese, is the design system: when to use each color, text size and interface piece.
 
 ### What the simulation simplifies
 
 - Writes don't clear what is in the cache.
-- A server isn't kept busy while it waits for the database.
+- A server isn't kept busy while it waits for the database. It is while it waits for the payment, because chapter 2 is about that.
+- Repeating a charge never bills the customer twice.
+- In a crash, the server that has worked the most goes down, and it comes back on its own.
 - Costs and capacities are game numbers, not real prices.
 
 ## License
