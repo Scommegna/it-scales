@@ -5,9 +5,11 @@ func _init() -> void:
 	titulo = "Cadernos demais"
 	historia = "O cache deu tão certo que Dona Lúcia comprou um para cada servidor. A conta disparou para R$ 290, e o banco continua ouvindo as mesmas perguntas."
 	orientacao = "Rode a simulação e compare o que cada cache já anotou."
+	max_p95 = 215
 	max_custo = 230
 	porcento_escritas = 5
-	trafego = [[0, 60], [500, 60], [1000, 260], [2100, 260], [2400, 120]]
+	produtos = 300 # com poucos produtos, até cadernos separados respondem quase tudo
+	trafego = [[0, 60], [500, 60], [700, 290], [2100, 290], [2400, 120]]
 	paleta = [Catalogo.BALANCEADOR, Catalogo.SERVIDOR, Catalogo.CACHE]
 	inicio = [
 		{"tipo": Catalogo.CLIENTES, "pos": Vector2(0.08, 0.45)},

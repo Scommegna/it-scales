@@ -12,11 +12,16 @@ var quadro: Quadro
 
 func preparar() -> void:
 	arvore.root.size = TELA
+	criar_fase()
+	await quadros(5)
+	quadro = jogo._quadro
+
+
+## Só cria a tela. As peças entram alguns quadros de animação depois.
+func criar_fase() -> void:
 	jogo = load("res://cenas/jogo.tscn").instantiate()
 	jogo.arquivo = arquivo
 	arvore.root.add_child(jogo)
-	await quadros(5)
-	quadro = jogo._quadro
 
 
 func limpar() -> void:
@@ -57,6 +62,17 @@ func tecla(codigo: Key) -> void:
 		var e := InputEventKey.new()
 		e.keycode = codigo
 		e.pressed = apertada
+		arvore.root.push_input(e, true)
+		await quadros(1)
+
+
+## Uma tecla que a pessoa não solta: o sistema repete o evento.
+func segurar_tecla(codigo: Key, repeticoes := 3) -> void:
+	for i in 1 + repeticoes:
+		var e := InputEventKey.new()
+		e.keycode = codigo
+		e.pressed = true
+		e.echo = i > 0
 		arvore.root.push_input(e, true)
 		await quadros(1)
 

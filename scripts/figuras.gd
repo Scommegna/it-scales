@@ -2,6 +2,8 @@ class_name Figuras
 extends RefCounted
 ## Desenhos usados em mais de um quadro: o fundo quadriculado e as figuras geométricas.
 
+enum Forma { LEITURA, ESCRITA, ROBO }
+
 
 static func quadriculado(tela: Control) -> void:
 	tela.draw_rect(Rect2(Vector2.ZERO, tela.size), Estilo.PAPEL)
@@ -32,7 +34,10 @@ static func contorno(figura: String, c: Vector2, r: float) -> PackedVector2Array
 			for i in 10:
 				pontas.append(c + Vector2.from_angle(-PI / 2 + i * PI / 5) * r * (1.2 if i % 2 == 0 else 0.68))
 			return pontas
-	return _regular(c, r, 48, 0.0)
+		"circulo":
+			return _regular(c, r, 48, 0.0)
+	push_error("figura desconhecida: " + figura)
+	return PackedVector2Array()
 
 
 ## Cheia quando dá para jogar; vazada e tracejada quando ainda não dá.
@@ -74,9 +79,40 @@ static func tracejado(tela: CanvasItem, pontos: PackedVector2Array, cor: Color, 
 			andado += passo
 
 
+## Um pedido no fio. Cada tipo tem a sua forma, para não depender só da cor.
+static func pedido(tela: CanvasItem, pos: Vector2, forma: Forma, indo: bool) -> void:
+	match forma:
+		Forma.ESCRITA:
+			var quadrado := Rect2(pos - Vector2(6, 6), Vector2(12, 12))
+			tela.draw_rect(quadrado, Estilo.ESCRITA if indo else Estilo.PAPEL)
+			tela.draw_rect(quadrado, Estilo.ESCRITA, false, 2.5)
+		Forma.ROBO:
+			_marca(tela, contorno("triangulo", pos, 7.5), Estilo.ROBO, indo)
+		_:
+			tela.draw_circle(pos, 6.5, Estilo.LEITURA if indo else Estilo.PAPEL)
+			tela.draw_arc(pos, 6.5, 0, TAU, 20, Estilo.LEITURA, 2.5, true)
+
+
+## Sobre um pedido que volta sem ter dado certo.
+static func xis(tela: CanvasItem, pos: Vector2) -> void:
+	for ponta: Vector2 in [Vector2(7, 7), Vector2(7, -7)]:
+		tela.draw_line(pos - ponta, pos + ponta, Estilo.ERRO, 3, true)
+
+
+## A pergunta do vigia a um servidor.
+static func teste(tela: CanvasItem, pos: Vector2, indo: bool) -> void:
+	_marca(tela, contorno("losango", pos, 7), Estilo.TINTA, indo)
+
+
 ## Texto centralizado em volta de "base", o meio da linha em que as letras se apoiam.
 static func escrever(tela: CanvasItem, fonte: Font, texto: String, base: Vector2, largura: float, tamanho: int, cor: Color) -> void:
 	tela.draw_string(fonte, base - Vector2(largura / 2, 0), texto, HORIZONTAL_ALIGNMENT_CENTER, largura, tamanho, cor)
+
+
+static func _marca(tela: CanvasItem, pontos: PackedVector2Array, cor: Color, cheia: bool) -> void:
+	tela.draw_colored_polygon(pontos, cor if cheia else Estilo.PAPEL)
+	pontos.append(pontos[0])
+	tela.draw_polyline(pontos, cor, 2.5, true)
 
 
 static func _regular(c: Vector2, r: float, lados: int, giro: float) -> PackedVector2Array:

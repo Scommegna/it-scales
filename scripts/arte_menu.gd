@@ -32,7 +32,7 @@ func _draw() -> void:
 	Figuras.quadriculado(self)
 	for caminho: Array in CAMINHOS:
 		for i in range(1, caminho.size()):
-			draw_line(_onde(caminho[i - 1]), _onde(caminho[i]), Estilo.fio, 3, true)
+			draw_line(_onde(caminho[i - 1]), _onde(caminho[i]), Estilo.fio, Estilo.LARGURA_FIO, true)
 	for i in 9:
 		var caminho: Array = CAMINHOS[i % 3]
 		var k := fposmod(_tempo / VOLTA + i / 9.0, 1.0) * (caminho.size() - 1)

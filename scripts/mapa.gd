@@ -14,11 +14,11 @@ var _fases: Array[Button] = []
 
 
 func _ready() -> void:
-	var colunas := _linha(_criar_base(), 20)
+	var colunas := _linha(_criar_base(), Estilo.MARGEM)
 
 	var centro := _coluna(0, colunas)
 	centro.size_flags_horizontal = SIZE_EXPAND_FILL
-	_titulo("Escolha um capítulo", 20, centro)
+	_titulo("Escolha um capítulo", Estilo.Tamanho.ORIENTACAO, centro)
 	_quadro = QuadroCapitulos.new()
 	_quadro.size_flags_vertical = SIZE_EXPAND_FILL
 	centro.add_child(_quadro)
@@ -49,18 +49,18 @@ func _mostrar_ficha(indice: int) -> void:
 	_fases.clear()
 	_esvaziar(_ficha)
 	var c: Dictionary = Capitulos.LISTA[indice]
-	_rotulo(tr("Capítulo %d") % (indice + 1), 16, _ficha, Estilo.SUAVE)
-	_titulo(c.nome, 28, _ficha)
-	_rotulo(c.simples, 17, _ficha)
+	_rotulo(tr("Capítulo %d") % (indice + 1), Estilo.Tamanho.TEXTO, _ficha, Estilo.SUAVE)
+	_titulo(c.nome, Estilo.Tamanho.CAPITULO, _ficha)
+	_rotulo(c.simples, Estilo.Tamanho.CORPO, _ficha)
 	_espaco(_ficha, 4)
-	_titulo("Para quem quer detalhes", 16, _ficha)
-	_rotulo(tr("Conceito: %s.") % tr(c.conceito).to_lower(), 15, _ficha, Estilo.SUAVE)
+	_titulo("Para quem quer detalhes", Estilo.Tamanho.TEXTO, _ficha)
+	_rotulo(tr("Conceito: %s.") % tr(c.conceito).to_lower(), Estilo.Tamanho.DETALHE, _ficha, Estilo.SUAVE)
 	_espaco(_ficha, 4)
 	if not Capitulos.disponivel(indice):
-		_titulo("Em construção", 18, _ficha)
-		_rotulo("Este capítulo ainda não tem fases para jogar.", 16, _ficha)
+		_titulo("Em construção", Estilo.Tamanho.SECAO, _ficha)
+		_rotulo("Este capítulo ainda não tem fases para jogar.", Estilo.Tamanho.TEXTO, _ficha)
 		return
-	_titulo("Fases", 18, _ficha)
+	_titulo("Fases", Estilo.Tamanho.SECAO, _ficha)
 	var lista := _coluna(0, _ficha, 7)
 	for arquivo: String in c.fases:
 		var nome := "%s  %s" % [Capitulos.numero(arquivo), tr(Capitulos.abrir(arquivo).titulo)]
@@ -79,7 +79,9 @@ func _abrir(indice: int) -> void:
 
 ## Setas passam de um capítulo ao outro, Enter abre e Esc volta.
 func _unhandled_key_input(evento: InputEvent) -> void:
-	if not evento.is_pressed():
+	# Segurar Enter ou Esc não pode atravessar várias telas de uma vez.
+	var repetida: bool = evento.is_echo() and evento.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]
+	if not evento.is_pressed() or repetida:
 		return
 	match evento.keycode:
 		KEY_RIGHT, KEY_DOWN:

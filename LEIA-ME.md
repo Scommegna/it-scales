@@ -12,7 +12,7 @@ Não é preciso saber programar. Cada componente é explicado primeiro em lingua
 
 ## Como se joga
 
-1. **Entenda a situação.** Cada fase tem uma história, o movimento previsto e três metas: erros, tempo de resposta e custo por mês.
+1. **Entenda a situação.** Cada fase tem uma história, o movimento previsto e as metas, como erros, tempo de resposta e custo por mês.
 2. **Monte o sistema.** Coloque componentes no quadro e ligue um ao outro com fios.
 3. **Rode a simulação.** Acompanhe cada pedido pelos fios e veja onde eles se acumulam.
 4. **Ajuste e tente de novo.** Quando algo falha, o jogo explica o que aconteceu e deixa a solução com você.
@@ -38,11 +38,14 @@ Não é preciso saber programar. Cada componente é explicado primeiro em lingua
 
 ## O que já tem no jogo
 
-O jogo está em desenvolvimento. **O capítulo 1, sobre escalabilidade, está completo, com dez fases.** Ele apresenta o servidor, o banco de dados, o balanceador e o cache, um de cada vez, e termina com uma fase que pede tudo o que você aprendeu.
+O jogo está em desenvolvimento. Dois capítulos estão completos, e cada um termina com uma fase que pede tudo o que você aprendeu nele:
 
-O mapa também mostra oito capítulos marcados como "Em construção". Eles são o plano atual e ainda podem mudar: tolerância a falhas, processamento assíncrono, latência, replicação, particionamento, consistência, eventos e trade-offs.
+- **Capítulo 1, escalabilidade, com dez fases.** Apresenta o servidor, o banco de dados, o balanceador e o cache, um de cada vez.
+- **Capítulo 2, tolerância a falhas, com nove fases.** Servidores desligam, a empresa do cartão tropeça e robôs aparecem na porta. Apresenta o vigia (health check), as novas tentativas, o disjuntor (circuit breaker) e o limitador (rate limiter).
 
-![Mapa de capítulos, com o capítulo 1 disponível e os outros oito em construção](imagens/capitulos_pt.png)
+O mapa também mostra sete capítulos marcados como "Em construção". Eles são o plano atual e ainda podem mudar: processamento assíncrono, latência, replicação, particionamento, consistência, eventos e trade-offs.
+
+![Mapa de capítulos, com os capítulos 1 e 2 disponíveis e os outros sete em construção](imagens/capitulos_pt.png)
 
 O jogo está em português do Brasil, inglês e espanhol. O idioma é escolhido no menu inicial.
 
@@ -87,17 +90,19 @@ E o lint (com Python 3.11 ou mais novo):
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-lint.txt
-.venv/bin/gdlint scripts testes
+.venv/bin/gdlint scripts testes guia
 ```
 
 Os dois também rodam no GitHub Actions em todo pull request para a `main`.
 
-O [AGENTS.md](AGENTS.md) tem o guia completo dos arquivos, as decisões de design e as convenções de código. Leia antes de mudar o jogo.
+O [AGENTS.md](AGENTS.md) tem o guia completo dos arquivos, as decisões de design e as convenções de código. Leia antes de mudar o jogo. O [guia visual](GUIA-VISUAL.md) é o design system: quando usar cada cor, tamanho de texto e peça de interface.
 
 ### O que a simulação simplifica
 
 - Escritas não apagam o que está no cache.
-- O servidor não fica ocupado enquanto espera o banco.
+- O servidor não fica ocupado enquanto espera o banco. Enquanto espera o pagamento, fica, porque esse é um dos assuntos do capítulo 2.
+- Repetir uma cobrança nunca cobra o cliente duas vezes.
+- Em uma queda, desliga o servidor que mais trabalhou, e ele volta sozinho.
 - Custos e capacidades são números de jogo, não preços reais.
 
 ## Licença
